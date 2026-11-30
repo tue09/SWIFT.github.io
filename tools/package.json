@@ -1,0 +1,9 @@
+{
+  "name": "swift-page-tools",
+  "private": true,
+  "type": "module",
+  "description": "Renderers for the SWIFT demo video and README figures",
+  "dependencies": {
+    "puppeteer-core": "22.15.0"
+  }
+}

@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SWIFT: Token-Level Self-Play with Importance-Aware Guidance (NeurIPS 2025)</title>
+  <meta name="description" content="SWIFT (Self-Play Weighted Fine-Tuning) extends self-play alignment with token-level importance weights estimated by a stronger teacher model, and works across different tokenizers. NeurIPS 2025.">
+  <meta property="og:title" content="SWIFT: Token-Level Self-Play with Importance-Aware Guidance for LLMs">
+  <meta property="og:description" content="Not every token deserves the same weight. SWIFT uses a stronger teacher to tell a self-playing student which tokens matter. NeurIPS 2025.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://tue09.github.io/SWIFT.github.io/">
+  <meta property="og:image" content="https://tue09.github.io/SWIFT.github.io/static/images/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="static/images/favicon.svg" type="image/svg+xml">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+  <link rel="stylesheet" href="static/css/style.css">
+</head>
+<body>
+<div class="atmosphere" aria-hidden="true"></div>
+
+<nav class="nav" id="nav">
+  <div class="wrap">
+    <a class="logo" href="#top">SWIFT</a>
+    <div class="nav-links">
+      <a href="#video">Video</a>
+      <a href="#motivation">Motivation</a>
+      <a href="#method">Method</a>
+      <a href="#tokenizers">Tokenizers</a>
+      <a href="#results">Results</a>
+      <a href="#bibtex">BibTeX</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <span class="venue"><i></i>NeurIPS 2025</span>
+    <div class="wordmark" aria-hidden="true">SWIFT</div>
+    <div class="wordmark-sub"><b>S</b>elf-Play <b>W</b>e<b>i</b>ghted <b>F</b>ine-<b>T</b>uning</div>
+    <h1>Token-Level Self-Play with Importance-Aware Guidance for Large Language Models</h1>
+    <p class="authors">
+      <span>Tue Le<sup>1</sup></span>
+      <span>Hoang Tran Vuong<sup>1</sup></span>
+      <span>Quyen Tran<sup>2</sup></span>
+      <span>Linh Ngo Van<sup>1</sup></span>
+      <span>Mehrtash Harandi<sup>3</sup></span>
+      <span>Trung Le<sup>3</sup></span>
+    </p>
+    <p class="affils">
+      <span><sup>1</sup>Hanoi University of Science and Technology</span>
+      <span><sup>2</sup>Rutgers University</span>
+      <span><sup>3</sup>Monash University</span>
+    </p>
+    <div class="btns">
+      <a class="btn primary" href="https://openreview.net/pdf?id=3VvdoCcVPU" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>Paper</a>
+      <a class="btn" href="https://github.com/tue09/SWIFT" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>Code</a>
+      <a class="btn ghost" href="#video">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.52.85l10.4-6.5a1 1 0 0 0 0-1.7L9.52 4.65A1 1 0 0 0 8 5.5z"/></svg>Video</a>
+      <a class="btn ghost" href="#bibtex">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 7h3v5H5V9a2 2 0 0 1 2-2zM16 7h3v5h-5V9a2 2 0 0 1 2-2zM10 12c0 3-1.5 4.5-4 5M19 12c0 3-1.5 4.5-4 5"/></svg>BibTeX</a>
+    </div>
+
+    <div class="strip-card" id="strip-card">
+      <div class="strip-head">
+        <span class="lbl">Human-written answer<b>&ldquo;Taylor Swift is a singer not an AI algorithm&rdquo;</b></span>
+        <div class="seg" role="group" aria-label="Token weighting scheme">
+          <button type="button" data-mode="spin" aria-pressed="false">SPIN · uniform</button>
+          <button type="button" data-mode="swift" class="swift" aria-pressed="true">SWIFT · teacher-guided</button>
+        </div>
+      </div>
+      <div class="strip" id="strip" aria-label="Token weights for each token of the answer"></div>
+      <div class="strip-foot">
+        <span id="strip-note">SWIFT: a stronger teacher decides how much each token should count during self-play.</span>
+        <span class="scale">low ω <span class="ramp"></span> high ω <span class="muted">· illustrative values</span></span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+<!-- ============================================================ VIDEO -->
+<section class="block" id="video" style="padding-top:34px">
+  <div class="wrap">
+    <div class="video-card reveal">
+      <video id="demo-video" controls muted loop playsinline preload="metadata" poster="static/images/video_poster.jpg">
+        <source src="static/videos/swift_demo.mp4" type="video/mp4">
+        Your browser does not support HTML5 video. <a href="static/videos/swift_demo.mp4">Download the video</a>.
+      </video>
+    </div>
+    <p class="caption">A short walkthrough: self-play → teacher-guided token importance → aligning different tokenizers → weighted self-play → results.</p>
+
+    <div class="glance">
+      <div class="stat feature reveal">
+        <div class="num grad">47.46</div>
+        <div class="what">Avg. on the Open LLM Leaderboard tasks (Qwen1.5-1.8B)</div>
+        <div class="ctx">vs. 43.20 for SPIN and 45.80 for TIS-DPO, using SFT data only, while TIS-DPO trains on 62k GPT-4-labeled preference pairs.</div>
+      </div>
+      <div class="stat reveal">
+        <div class="num">+19.5</div>
+        <div class="what">GSM8k points over SPIN</div>
+        <div class="ctx">37.93 vs. 18.42, the largest gain across the six tasks.</div>
+      </div>
+      <div class="stat reveal">
+        <div class="num">29.20</div>
+        <div class="what">ROUGE-L avg. as a distillation method</div>
+        <div class="ctx">Qwen2.5-7B-Instruct → GPT2-1.5B, ahead of ULD, MinED and DSKD.</div>
+      </div>
+      <div class="stat reveal">
+        <div class="num">≈5<small>×</small></div>
+        <div class="what">faster token weighting than TIS-DPO</div>
+        <div class="ctx">3.07 h vs. 15.25 h per iteration, since no extra contrastive models are trained.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================================================= ABSTRACT -->
+<section class="block" id="abstract" style="padding-top:20px">
+  <div class="wrap">
+    <span class="kicker">Abstract</span>
+    <div class="abstract reveal">
+      <p>Leveraging the power of Large Language Models (LLMs) through preference optimization is crucial for aligning model outputs with human values. Direct Preference Optimization (DPO) has recently emerged as a simple yet effective method by directly optimizing on preference data without the need for explicit reward models. However, DPO typically relies on human-labeled preference data, which can limit its scalability. Self-Play Fine-Tuning (SPIN) addresses this by allowing models to generate their own rejected samples, reducing the dependence on human annotations.</p>
+      <p>Nevertheless, SPIN uniformly applies learning signals across all tokens, ignoring the fine-grained quality variations within responses. As the model improves, rejected samples increasingly contain high-quality tokens, making the uniform treatment of tokens suboptimal. In this paper, we propose <b>SWIFT</b> (Self-Play Weighted Fine-Tuning), a fine-grained self-refinement method that assigns token-level importance weights estimated from a stronger teacher model. Beyond alignment, we also demonstrate that SWIFT serves as an effective knowledge distillation strategy by using the teacher not for logits matching, but for reward-guided token weighting. Extensive experiments on diverse benchmarks and settings demonstrate that SWIFT consistently surpasses both existing alignment approaches and conventional knowledge distillation methods.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================= MOTIVATION -->
+<section class="block" id="motivation">
+  <div class="wrap">
+    <span class="kicker">Motivation</span>
+    <h2>Not every token deserves the same weight</h2>
+    <div class="moti">
+      <div class="body reveal">
+        <p>SWIFT began with a simple observation: despite their impressive capabilities, large language models often give responses that drift from what a person would actually write or want. One widely used way to close this gap is to train models to prefer human-written answers over their own responses, as in Self-Play Fine-Tuning (<a href="https://arxiv.org/abs/2401.01335" target="_blank" rel="noopener">SPIN</a>).</p>
+        <p>While exploring this approach, we realized that human-written answers do not always provide an ideal learning target. They may contain imperfections, and even high-quality answers can be expressed in different yet equally valid ways. At the same time, as the model improves, its own responses increasingly contain good tokens of their own. This led us to question whether every token in a response should receive equal importance during training.</p>
+        <p>We therefore propose using a stronger <b style="color:var(--teacher)">teacher</b> model to estimate the importance of each token and guide the <b style="color:var(--student)">student</b> to focus on the tokens that matter most. The teacher never generates text and never asks the student to match its logits. It only tells the student where to look, and it does so even when the two models tokenize text differently.</p>
+      </div>
+      <aside class="reveal">
+        <div class="quote">The more capable a model becomes, the more precise its guidance needs to be.</div>
+        <div class="obs">
+          <div><span class="n">1</span><span><b>Human answers are imperfect targets</b>A reference answer can contain weak or noisy tokens that should not be imitated at full strength.</span></div>
+          <div><span class="n">2</span><span><b>Good answers come in many forms</b>Equally valid phrasings differ token by token, so a uniform push is a blunt instrument.</span></div>
+          <div><span class="n">3</span><span><b>Self-play gets harder over time</b>As the student improves, its own &ldquo;rejected&rdquo; answers contain high-quality tokens too, so uniform signals weaken.</span></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================== METHOD -->
+<section class="block" id="method">
+  <div class="wrap">
+    <span class="kicker">Method</span>
+    <h2>Self-play, reweighted token by token</h2>
+    <p class="lead">Each SWIFT iteration has three steps. The student generates its own answers, a frozen teacher scores every token offline, and the student is updated with a token-weighted self-play objective.</p>
+
+    <figure class="reveal" id="fig-overview" style="margin:26px 0 0">
+      <div class="ov">
+        <div class="ov-stage">
+          <div class="st"><i>1</i>Self-play data</div>
+          <div class="box prompt"><span class="tag" style="color:var(--ink-3)">Prompt $x$</span>Who is Taylor Swift?</div>
+          <div class="box chosen"><span class="tag">Chosen $y$ · human-written (SFT data)</span>
+            <div class="mtk" data-heat="chosen"></div></div>
+          <div class="box rejected"><span class="tag">Rejected $y'\sim\pi_{\theta_k}$ · student's own answer</span>
+            <div class="mtk" data-heat="rejected"></div></div>
+          <div class="mini">No preference labels: only SFT pairs (x, y), with y′ generated by the current student.</div>
+        </div>
+        <div class="ov-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+        <div class="ov-stage">
+          <div class="st"><i>2</i>Teacher-guided token importance</div>
+          <div class="models">
+            <div class="box teacher"><span class="tag">Teacher $\pi_{\theta^T}$</span>stronger, frozen<br><span class="mini">e.g. Zephyr-7B-SFT</span></div>
+            <div class="box student"><span class="tag">Student $\pi_{\theta^S}$</span>model being trained<br><span class="mini">e.g. Qwen1.5-1.8B</span></div>
+          </div>
+          <div class="formula-pill">$\omega_t = k\cdot\exp\!\Big(\mu\cdot\mathrm{clamp}\Big(\log\tfrac{\pi_{\theta^T}(y_t\mid x,y_{&lt;t})}{\pi_{\theta^S}(y_t\mid x,y_{&lt;t})},\,L,\,U\Big)\Big)$</div>
+          <div class="box" style="background:#fffaf6;border:1px solid var(--line)"><span class="tag" style="color:var(--ink-3)">Weighted tokens of $y$</span>
+            <div class="mtk" data-heat="chosen-w"></div></div>
+          <div class="mini">One offline forward pass per model and response. Works across tokenizers via shared word components (see below).</div>
+        </div>
+        <div class="ov-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+        <div class="ov-stage">
+          <div class="st"><i>3</i>Weighted self-play update</div>
+          <div class="box loss">
+            <span class="tag" style="color:var(--ink-3)">Objective (Eq. 13)</span>
+            $\min\;\ell\big(u_\omega(y, y') - v_\omega(y, y')\big)$
+            <div class="mini" style="margin-top:4px">Token-weighted log-ratio margin between y and y′, plus a weighted token-level KL term.</div>
+          </div>
+          <div class="box chosen" style="padding:8px 11px"><span class="tag">raise likelihood of $y$</span><span class="mini">strongest on high-ω tokens</span></div>
+          <div class="box rejected" style="padding:8px 11px"><span class="tag">lower likelihood of $y'$</span><span class="mini">token by token, not all at once</span></div>
+          <div class="loop-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>$\pi_{\theta_{k+1}}$ generates the next $y'$ · 4 iterations</div>
+        </div>
+      </div>
+      <figcaption class="ov-cap">Overview of SWIFT. Token shading shows importance weights ω (illustrative values). The teacher only scores tokens; the student is trained purely through weighted self-play.</figcaption>
+    </figure>
+
+    <h3>From distribution matching to a token-level objective</h3>
+    <div class="two">
+      <div>
+        <p>SPIN matches the student's distribution to the data distribution at the sequence level. SWIFT takes a token-level view: $p_d = p_{\theta^S}$ if and only if the next-token conditionals agree at every position <i>t</i>. Estimating this gap with a token-based reward naturally connects to maximizing the <b>advantage function</b>, which is exactly where token weights can enter:</p>
+        <div class="eq-card"><span class="eq-label">Weighted token-level objective (Eq. 7)</span>
+          $$\begin{aligned}&\max_{\pi_{\theta^S}}\;\mathbb{E}_{x,y_{&lt;t}\sim D,\;y'_t\sim\pi_{\theta^S}}\Big[\omega_t\,A_{\pi_{\theta^S_k}}\big([x,y_{&lt;t}],y'_t\big)\Big]\\&\qquad-\beta\,D_{\mathrm{KL}}\big(\pi_{\theta^S}(\cdot\mid[x,y_{&lt;t}])\,\big\|\,\pi_{\theta^S_k}(\cdot\mid[x,y_{&lt;t}])\big)\end{aligned}$$
+        </div>
+        <p class="small muted">This teacher-forcing formulation is recast with student forcing (the student's own samples y′), which turns it into a token-level <i>self-play</i> game. Its closed-form solution defines the implicit reward used below.</p>
+      </div>
+      <div>
+        <p>Substituting the implicit reward gives the final SWIFT objective, with $\ell(t)=\log(1+e^{-t})$:</p>
+        <div class="eq-card"><span class="eq-label">SWIFT objective (Eq. 13)</span>
+          $$\min_{\pi_{\theta^S}}\;\mathbb{E}_{(x,y)\sim D,\;y'\sim\pi_{\theta^S_k}(\cdot\mid x)}\Big[\ell\big(u(x,y,y',\pi_{\theta^S},\omega)-v(x,y,y',\pi_{\theta^S},\omega)\big)\Big]$$
+          $$u=\sum_t\frac{\beta}{\omega_t}\log\frac{\pi_{\theta^S}(y_t\mid x,y_{&lt;t})}{\pi_{\theta^S_k}(y_t\mid x,y_{&lt;t})}-\sum_t\frac{\beta}{\omega_t}\log\frac{\pi_{\theta^S}(y'_t\mid x,y'_{&lt;t})}{\pi_{\theta^S_k}(y'_t\mid x,y'_{&lt;t})}$$
+          $$v=\beta D_{\mathrm{SeqKL}}\big(x,y,\omega;\pi_{\theta^S}\|\pi_{\theta^S_k}\big)-\beta D_{\mathrm{SeqKL}}\big(x,y',\omega;\pi_{\theta^S}\|\pi_{\theta^S_k}\big)$$
+        </div>
+        <p class="small muted">where $D_{\mathrm{SeqKL}}(x,y,\omega;\pi_1\|\pi_2)=\sum_t \omega_t^{-1} D_{\mathrm{KL}}\big(\pi_1(\cdot\mid x,y_{&lt;t})\,\|\,\pi_2(\cdot\mid x,y_{&lt;t})\big)$. With all $\omega_t = 1$ the per-token terms are weighted uniformly, as in SPIN.</p>
+      </div>
+    </div>
+
+    <h3>Teacher-guided token importance</h3>
+    <div class="two">
+      <div>
+        <p>A well-trained teacher, with more capacity and more training data, is a better judge of which tokens carry high &ldquo;reward&rdquo;. Inspired by TIS-DPO, SWIFT reads that signal from the log-likelihood ratio between teacher and student, clipped to keep the variance low:</p>
+        <div class="eq-card"><span class="eq-label">Raw token weight (Eq. 14)</span>
+          $$\omega_t^{\mathrm{raw}} = k\cdot\exp\!\Big(\mu\cdot\mathrm{clamp}\Big(\log\frac{\pi_{\theta^T}(y_t\mid x,y_{&lt;t})}{\pi_{\theta^S}(y_t\mid x,y_{&lt;t})},\,L,\,U\Big)\Big)$$
+        </div>
+        <div class="hyper"><span>k = 1</span><span>μ = 1</span><span>L = −0.5</span><span>U = 1.5</span><span>ω ∈ [0.61, 4.48]</span></div>
+      </div>
+      <div>
+        <p>A token gets a large weight when the teacher finds it much more likely than the student does, which marks it as something the student still needs to learn. Unlike contrastive weighting (TIS-DPO), no positive and negative models have to be trained at every iteration, and the teacher stays fixed and reliable even after the student has caught up with the ground truth.</p>
+        <div class="steps" style="grid-template-columns:1fr 1fr">
+          <div><b>Generate</b>The student $\pi_{\theta_k}$ answers 50k SFT prompts (vLLM sampling).</div>
+          <div><b>Weigh</b>Teacher and student score every token of y and y′ offline.</div>
+          <div><b>Train</b>Minimize the weighted self-play objective for 2 epochs.</div>
+          <div><b>Repeat</b>The new student becomes $\pi_{\theta_{k+1}}$; 4 iterations in total.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================= TOKENIZERS -->
+<section class="block" id="tokenizers">
+  <div class="wrap">
+    <span class="kicker">Different tokenizers</span>
+    <h2>Teacher and student rarely tokenize the same way</h2>
+    <p class="lead">Eq. 14 compares the two models token by token, but the teacher might read &ldquo;Taylor&rdquo; as one token while the student reads it as two. SWIFT aligns the two tokenizations on <b style="color:var(--shared)">shared components</b>: every full word together with its leading whitespace.</p>
+
+    <div class="cases">
+      <div class="case reveal">
+        <h4><span class="pill">Case 1</span>Shared tokenizer</h4>
+        <p>Positions line up one-to-one, so each student token directly takes its raw weight: $\omega_t=\omega_t^{\mathrm{raw}}$.</p>
+      </div>
+      <div class="case reveal">
+        <h4><span class="pill">Case 2</span>Different tokenizers</h4>
+        <p>BPE, SentencePiece and WordPiece all respect word boundaries, so every token of either model falls inside exactly one component $c_h$. A student token averages over the teacher tokens $T(c_h)$ in its component:</p>
+        <div style="overflow-x:auto">$$\omega_i^S=\frac{1}{|T(c_h)|}\sum_{y_r^T\in T(c_h)} k\cdot\exp\!\Big(\mu\cdot\mathrm{clamp}\Big(\log\frac{\pi_{\theta^T}(y_r^T\mid x,y^T_{&lt;r})}{\pi_{\theta^S}(y_i^S\mid x,y^S_{&lt;i})},L,U\Big)\Big)$$</div>
+      </div>
+    </div>
+
+    <div class="explorer reveal" id="explorer">
+      <div class="ex-top">
+        <span class="muted small">y =</span><span class="y">Taylor Swift is a singer not an AI algorithm</span>
+        <span class="hint">Hover or tap a <b style="color:var(--student)">student token</b> to trace its weight</span>
+      </div>
+      <div class="ex-scroll"><div class="ex-grid" id="ex-grid"></div></div>
+      <div class="ex-calc" id="ex-calc" aria-live="polite"></div>
+      <div class="ex-legend">
+        <span><i style="border-color:var(--teacher);background:var(--teacher-bg)"></i>teacher token, log-prob a</span>
+        <span><i style="border-color:var(--shared);background:var(--shared-bg)"></i>shared component c</span>
+        <span><i style="border-color:var(--student);background:var(--student-bg)"></i>student token, log-prob b</span>
+        <span>D(x) = k·exp(μ·clamp(x, L, U)) with k = μ = 1, L = −0.5, U = 1.5 · log-probs are illustrative</span>
+      </div>
+    </div>
+    <p class="tnote">Runs of whitespace or newlines are kept as standalone <code>[SPACE]</code> components. Segmenting is O(n) in the number of characters, and each model needs only a single forward pass per response.</p>
+  </div>
+</section>
+
+<!-- ========================================================== RESULTS -->
+<section class="block" id="results">
+  <div class="wrap">
+    <span class="kicker">Results</span>
+    <h2>Better alignment without preference labels, and better distillation</h2>
+    <p class="lead">Alignment setting: student Qwen1.5-1.8B, teacher Zephyr-7B-SFT-Full, 50k Ultrachat200k prompts, 4 self-play iterations. Distillation setting: Qwen2.5-7B-Instruct → GPT2-1.5B.</p>
+
+    <h3>Comparison with alignment methods</h3>
+    <div class="table-wrap reveal">
+      <table class="res" id="tbl-align">
+        <thead><tr><th>Method</th><th>ARC</th><th>TruthfulQA</th><th>Winogrande</th><th>GSM8k</th><th>MMLU</th><th>HellaSwag</th><th class="avg">Avg</th></tr></thead>
+        <tbody>
+          <tr class="ref"><td>Teacher (Zephyr-7B)</td><td>60.41</td><td>43.73</td><td>74.19</td><td>26.76</td><td>60.92</td><td>82.85</td><td class="avg">58.14</td></tr>
+          <tr><td>SFT*</td><td>39.08</td><td>38.42</td><td>58.64</td><td>19.03</td><td>41.30</td><td>60.09</td><td class="avg">42.76</td></tr>
+          <tr><td>DPO†</td><td>39.33</td><td>38.37</td><td>59.12</td><td>19.18</td><td>41.30</td><td class="best">61.74</td><td class="avg">43.17</td></tr>
+          <tr><td>IPO†</td><td>37.29</td><td>38.09</td><td>61.04</td><td>32.52</td><td>44.40</td><td>60.62</td><td class="avg">45.66</td></tr>
+          <tr><td>TDPO†</td><td>39.08</td><td>38.12</td><td>58.47</td><td>20.70</td><td>41.29</td><td>61.22</td><td class="avg">43.15</td></tr>
+          <tr><td>TIS-DPO†</td><td class="best">40.44</td><td>39.09</td><td>61.27</td><td>30.71</td><td>41.61</td><td>61.66</td><td class="avg">45.80</td></tr>
+          <tr><td>SPIN*</td><td>39.93</td><td class="best">40.46</td><td>58.17</td><td>18.42</td><td>40.81</td><td>61.42</td><td class="avg">43.20</td></tr>
+          <tr class="ours"><td>SWIFT*</td><td>39.78</td><td>39.12</td><td class="best">61.48</td><td class="best">37.93</td><td class="best">44.84</td><td>61.63</td><td class="avg best">47.46</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="tnote">Qwen1.5-1.8B on the HuggingFace Open LLM Leaderboard tasks. * trained on Ultrachat200k SFT data only. † trained on UltraFeedback Binarized (62k GPT-4-labeled preference pairs). Underlined = best student per column.</p>
+
+    <div class="res-grid" style="margin-top:22px">
+      <div class="chart-card reveal">
+        <h4>Average score, Open LLM Leaderboard tasks</h4>
+        <div class="sub">Dashed line: SFT starting point (42.76). SWIFT uses no preference labels.</div>
+        <div class="chart" id="ch-avg" data-figure="avg"></div>
+      </div>
+      <div class="chart-card reveal">
+        <h4>MT-Bench pairwise comparison (GPT-4 judge)</h4>
+        <div class="legend"><span><i style="background:var(--orange)"></i>SWIFT wins</span><span><i style="background:#e4dcd4"></i>Tie</span><span><i style="background:var(--violet)"></i>Baseline wins</span></div>
+        <div class="chart" id="ch-mt" data-figure="mtbench"></div>
+      </div>
+      <div class="chart-card reveal">
+        <h4>Ablation: how token weights are estimated</h4>
+        <div class="sub">Average score over self-play iterations (Table 3). Uniform weights ≈ SPIN-style training.</div>
+        <div class="chart" id="ch-abl" data-figure="ablation"></div>
+      </div>
+      <div class="paperfig reveal">
+        <img src="static/images/paper_fig2_iterations.png" alt="Paper Figure 2: SPIN vs SWIFT across SFT, iter-0 to iter-3 on MMLU, HellaSwag and the average; SWIFT stays above SPIN at every iteration.">
+        <div class="cap"><b>Across iterations (paper Fig. 2).</b> Both methods start from the same SFT model; SWIFT climbs immediately and keeps a clear margin over SPIN, especially on MMLU and HellaSwag.</div>
+      </div>
+      <div class="paperfig reveal wide split">
+        <img src="static/images/paper_fig1b_reward.png" alt="Paper Figure 1b: training rewards. SWIFT's chosen reward rises steadily while its rejected reward falls; SPIN's chosen and rejected rewards both drift slightly downward.">
+        <div class="cap" style="font-size:15px;color:var(--ink-2)"><b style="color:var(--ink)">Training dynamics (paper Fig. 1b).</b> Rewards during iteration 0, with token weights folded into the DPO-style reward. In SPIN both the chosen and rejected rewards decline, a sign that the preferred responses are not learned effectively. With SWIFT the chosen reward increases steadily while the rejected reward decreases, so token-level importance steers optimization in the right direction.</div>
+      </div>
+    </div>
+
+    <h3>As a knowledge distillation method</h3>
+    <p>Because SWIFT only needs SFT data and a teacher, it doubles as a distillation strategy that uses the teacher for <i>reward-guided token weighting</i> rather than logit or hidden-state matching. Weights are computed in a single offline pass, so the teacher does not have to stay in memory during training.</p>
+    <div class="res-grid">
+      <div class="table-wrap reveal" style="align-self:start">
+        <table class="res">
+          <thead><tr><th>Method</th><th>Dolly</th><th>Alpaca</th><th>S-NI</th><th>DialogSum</th><th class="avg">Avg</th></tr></thead>
+          <tbody>
+            <tr class="ref"><td>Teacher</td><td>28.49</td><td>35.75</td><td>32.35</td><td>35.24</td><td class="avg">32.96</td></tr>
+            <tr><td>SFT</td><td>21.83</td><td>27.15</td><td>23.16</td><td>30.74</td><td class="avg">25.72</td></tr>
+            <tr><td>ULD</td><td>24.52</td><td>29.17</td><td>24.18</td><td>32.74</td><td class="avg">27.65</td></tr>
+            <tr><td>MinED</td><td>25.52</td><td>30.41</td><td>25.09</td><td class="best">33.83</td><td class="avg">28.71</td></tr>
+            <tr><td>DSKD</td><td>25.38</td><td>30.48</td><td>25.92</td><td>33.82</td><td class="avg">28.90</td></tr>
+            <tr class="ours"><td>SWIFT</td><td class="best">25.94</td><td class="best">30.69</td><td class="best">26.43</td><td>33.74</td><td class="avg best">29.20</td></tr>
+          </tbody>
+        </table>
+        <p class="tnote" style="padding:0 16px 8px">ROUGE-L, Qwen2.5-7B-Instruct → GPT2-1.5B; mean of runs (std. ≤ 0.56, see paper Table 2).</p>
+      </div>
+      <div class="chart-card reveal">
+        <h4>Cost of computing token weights</h4>
+        <div class="legend"><span><i style="background:#cdc4bb"></i>Generation</span><span><i style="background:var(--orange)"></i>Token weights</span><span><i style="background:var(--violet)"></i>Training</span></div>
+        <div class="chart" id="ch-cost" data-figure="cost"></div>
+        <div class="sub" style="margin-top:6px">Hours per self-play iteration, averaged over 4 iterations (Table 6). TIS-DPO (D) must train forward and reverse DPO models to get its weights.</div>
+        <h4 style="margin-top:16px">Training cost vs. distillation baselines</h4>
+        <div class="table-wrap" style="box-shadow:none"><table class="res">
+          <thead><tr><th>Method</th><th>Time / sample</th><th>Peak GPU memory</th></tr></thead>
+          <tbody>
+            <tr><td>SFT</td><td>0.26 s</td><td>51.08 GB</td></tr>
+            <tr><td>ULD</td><td>0.60 s</td><td>70.20 GB</td></tr>
+            <tr><td>DSKD</td><td>0.54 s</td><td>66.63 GB</td></tr>
+            <tr class="ours"><td>SWIFT</td><td>0.30 s</td><td>55.39 GB</td></tr>
+          </tbody></table></div>
+        <div class="sub" style="margin-top:6px">Paper Table 8: SWIFT trains at close to SFT cost.</div>
+      </div>
+    </div>
+
+    <h3>Beyond the main setting</h3>
+    <div class="mini-tables">
+      <div class="reveal">
+        <h4>Larger backbones (Avg, teacher Qwen3-32B)</h4>
+        <div class="table-wrap"><table class="res">
+          <thead><tr><th>Student</th><th>Base</th><th>DPO</th><th>SPIN</th><th>SWIFT</th></tr></thead>
+          <tbody>
+            <tr><td>Mistral-7B-v0.1</td><td>59.34</td><td>59.55</td><td>60.17</td><td class="best">63.50</td></tr>
+            <tr><td>Qwen2.5-7B-Inst.</td><td>71.55</td><td>71.00</td><td>71.92</td><td class="best">73.08</td></tr>
+          </tbody></table></div>
+      </div>
+      <div class="reveal">
+        <h4>Reasoning &amp; agentic (Qwen2.5-7B-Inst.)</h4>
+        <div class="table-wrap"><table class="res">
+          <thead><tr><th>Metric</th><th>Base</th><th>DPO</th><th>SPIN</th><th>SWIFT</th></tr></thead>
+          <tbody>
+            <tr><td>BBH</td><td>65.07</td><td>64.23</td><td>64.85</td><td class="best">66.01</td></tr>
+            <tr><td>DROP</td><td>59.28</td><td>59.10</td><td>58.62</td><td class="best">62.03</td></tr>
+            <tr><td>ToolBench F1</td><td>40.51</td><td>40.63</td><td>40.73</td><td class="best">42.08</td></tr>
+            <tr><td>Halluc. rate ↓</td><td>1.60</td><td>1.44</td><td>1.42</td><td class="best">1.40</td></tr>
+          </tbody></table></div>
+      </div>
+      <div class="reveal">
+        <h4>Teacher quality (student Qwen1.5-1.8B)</h4>
+        <div class="table-wrap"><table class="res">
+          <thead><tr><th>Teacher</th><th>Teacher avg</th><th>Student avg</th></tr></thead>
+          <tbody>
+            <tr><td>Zephyr-7B-SFT</td><td>58.14</td><td>47.46</td></tr>
+            <tr><td>Qwen2.5-7B-Inst.</td><td>71.54</td><td>47.82</td></tr>
+            <tr><td>Qwen3-32B</td><td>75.63</td><td class="best">48.07</td></tr>
+          </tbody></table></div>
+        <p class="tnote">Stronger teachers help slightly, but SWIFT does not depend on a very capable teacher: it only uses the teacher to weigh tokens.</p>
+      </div>
+    </div>
+
+    <h3>Which tokens get the most weight?</h3>
+    <p>Top-20 tokens by average importance per appearance. SWIFT's teacher-guided weights land on content-rich words, while contrastive weighting (TIS-DPO) tends to favor code artifacts and tokenization noise. Asked to compare the two lists blind, GPT-4o judged SWIFT's &ldquo;clearly better overall&rdquo;.</p>
+    <div class="topk">
+      <div class="card swift reveal"><h4><span style="color:var(--orange-deep)">SWIFT</span><span class="muted small" style="font-weight:500">teacher-guided</span></h4><div class="toks" data-toks="swift"></div></div>
+      <div class="card tis reveal"><h4>TIS-DPO<span class="muted small" style="font-weight:500">contrastive</span></h4><div class="toks" data-toks="tis"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================== BIBTEX -->
+<section class="block" id="bibtex">
+  <div class="wrap">
+    <span class="kicker">Citation</span>
+    <h2>BibTeX</h2>
+    <div class="bib">
+      <button class="copy" type="button" id="copy-bib">Copy</button>
+<pre id="bib-text"><span class="k">@inproceedings</span>{le2025swift,
+  <span class="f">title</span>     = {Token-Level Self-Play with Importance-Aware Guidance for Large Language Models},
+  <span class="f">author</span>    = {Le, Tue and Vuong, Hoang Tran and Tran, Quyen and Van, Linh Ngo and Harandi, Mehrtash and Le, Trung},
+  <span class="f">booktitle</span> = {The Thirty-ninth Annual Conference on Neural Information Processing Systems},
+  <span class="f">year</span>      = {2025},
+  <span class="f">url</span>       = {https://openreview.net/forum?id=3VvdoCcVPU}
+}</pre>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <div class="logo">SWIFT</div>
+      <p style="margin-top:8px">Trung Le and Mehrtash Harandi were supported by the ARC Discovery Project grants DP230101176 and DP250100262, and by the Air Force Office of Scientific Research under award number FA9550-23-S-0001. We thank the anonymous NeurIPS 2025 reviewers and the Program Chairs for their constructive feedback.</p>
+    </div>
+    <div>
+      <p><a href="https://openreview.net/forum?id=3VvdoCcVPU" target="_blank" rel="noopener">Paper on OpenReview</a><br>
+      <a href="https://github.com/tue09/SWIFT" target="_blank" rel="noopener">Code on GitHub</a><br>
+      <a href="https://github.com/tue09/SWIFT.github.io" target="_blank" rel="noopener">Source of this page</a></p>
+      <p class="small">Fonts: Fraunces, DM Sans, JetBrains Mono. Equations rendered with KaTeX.</p>
+    </div>
+  </div>
+</footer>
+
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script defer src="static/js/main.js"></script>
+</body>
+</html>

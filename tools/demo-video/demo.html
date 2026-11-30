@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SWIFT demo video (source)</title>
+<!--
+  Deterministic 1920x1080 animation used to render static/videos/swift_demo.mp4.
+  Open in a browser to preview (?t=42 jumps to second 42, ?play=1 plays in real time),
+  or run `node render.mjs` to capture it frame by frame (see README.md in this folder).
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=JetBrains+Mono:wght@400;600&display=block" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+  :root {
+    --ink:#1f1a17; --ink2:#4f4640; --ink3:#857b73; --line:#efe4da; --paper:#fffaf5; --paper2:#fff3ea;
+    --orange:#f26b3a; --odeep:#d9480f; --coral:#ec4f6b; --violet:#7b4fe0;
+    --grad:linear-gradient(100deg,#f7913d 0%,#ec4f6b 48%,#7b4fe0 100%);
+    --teacher:#e5484d; --tbg:#fdeced; --shared:#12a594; --sbg:#e2f5f1; --student:#2f6fe4; --stbg:#e9f0fd;
+  }
+  html, body { margin:0; width:1920px; height:1080px; overflow:hidden; background:var(--paper); }
+  #stage {
+    position:relative; width:1920px; height:1080px; overflow:hidden; color:var(--ink);
+    font-family:"DM Sans", system-ui, sans-serif; -webkit-font-smoothing:antialiased;
+    background:
+      radial-gradient(1100px 620px at 4% -8%, rgba(247,145,61,.20), transparent 60%),
+      radial-gradient(900px 640px at 100% 0%, rgba(123,79,224,.13), transparent 62%),
+      radial-gradient(1200px 700px at 50% 120%, rgba(236,79,107,.10), transparent 60%),
+      var(--paper);
+  }
+  .abs { position:absolute; }
+  .scene { position:absolute; inset:0; }
+  .grad-text { background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .mono { font-family:"JetBrains Mono", Menlo, monospace; }
+
+  /* chrome */
+  #logo { left:72px; top:44px; font-family:Fraunces, serif; font-weight:700; font-size:46px; letter-spacing:-.02em; }
+  #venue { left:252px; top:62px; font-size:19px; font-weight:600; letter-spacing:.06em; color:var(--odeep); }
+  #chapters { right:72px; top:50px; display:flex; gap:10px; }
+  #chapters span { font-size:19px; font-weight:600; color:var(--ink3); padding:9px 18px; border-radius:999px; background:rgba(255,255,255,.7); border:1.5px solid var(--line); }
+  #chapters span.on { color:#fff; background:var(--grad); border-color:transparent; }
+  #illus { left:72px; bottom:196px; font-size:17px; color:var(--ink3); background:rgba(255,255,255,.85); border:1.5px solid var(--line); padding:6px 14px; border-radius:999px; }
+  .cap {
+    left:50%; bottom:58px; width:1540px; margin-left:-770px; text-align:center; font-size:37px; line-height:1.35; font-weight:500;
+    background:rgba(255,255,255,.92); border:1.5px solid var(--line); border-radius:22px; padding:22px 38px; box-sizing:border-box;
+    box-shadow:0 18px 40px -26px rgba(120,60,20,.35); text-wrap:balance;
+  }
+  .cap b { font-weight:700; }
+  .cap .t { color:var(--teacher); font-weight:700; } .cap .s { color:var(--student); font-weight:700; } .cap .c { color:var(--shared); font-weight:700; }
+
+  /* tokens */
+  .chip { font-family:"JetBrains Mono", monospace; font-size:30px; padding:9px 17px; border-radius:14px; border:2.5px solid #e4d6c9; background:#fff; white-space:pre; line-height:1.25; display:inline-block; }
+  .chip .sp { opacity:.35; }
+  .chip.t { border-color:#f0a2a5; background:var(--tbg); }
+  .chip.c { border-color:#8fd6c8; background:var(--sbg); font-family:"DM Sans"; font-weight:600; font-size:31px; }
+  .chip.s { border-color:#a7c1f5; background:var(--stbg); }
+  .row { display:flex; gap:14px; align-items:flex-end; }
+  .lbl { font-size:22px; font-weight:700; letter-spacing:.02em; }
+  .lc { text-transform:none; font-style:italic; letter-spacing:0; }
+  .tag { display:inline-block; font-size:19px; font-weight:700; letter-spacing:.07em; text-transform:uppercase; padding:6px 14px; border-radius:10px; }
+
+  /* scene 0 */
+  #s0 .wm { left:0; width:1920px; top:150px; text-align:center; font-family:Fraunces; font-weight:700; font-size:250px; line-height:1; letter-spacing:-.04em; }
+  #s0 .sub { left:0; width:1920px; top:420px; text-align:center; font-size:26px; font-weight:600; letter-spacing:.2em; text-transform:uppercase; color:var(--ink3); }
+  #s0 .sub b { color:var(--odeep); }
+  #s0 .title { left:260px; width:1400px; top:478px; text-align:center; font-family:Fraunces; font-weight:600; font-size:52px; line-height:1.18; }
+  #s0 .auth { left:0; width:1920px; top:640px; text-align:center; font-size:27px; color:var(--ink2); }
+  #s0 .aff { left:0; width:1920px; top:684px; text-align:center; font-size:22px; color:var(--ink3); }
+  #s0 .pill { left:50%; top:96px; transform:translateX(-50%); }
+  .venue-pill { font-size:22px; font-weight:700; letter-spacing:.06em; color:var(--odeep); background:#fff; border:1.5px solid #f6d3c1; padding:9px 22px; border-radius:999px; }
+  #s0 .strip { left:0; width:1920px; top:770px; display:flex; justify-content:center; gap:12px; align-items:flex-end; }
+  .tcol { display:flex; flex-direction:column; align-items:center; gap:10px; }
+  .wbar { width:44px; border-radius:7px 7px 3px 3px; background:#d7cfc7; }
+
+  /* scene 1 */
+  .card { background:#fff; border:2px solid var(--line); border-radius:20px; box-shadow:0 18px 40px -26px rgba(120,60,20,.35); }
+  #s1 .prompt { left:150px; top:170px; padding:18px 26px; }
+  #s1 .prompt small { display:block; font-size:18px; font-weight:700; letter-spacing:.08em; color:var(--ink3); text-transform:uppercase; }
+  #s1 .prompt span { font-size:36px; font-weight:500; }
+  .push { font-size:30px; font-weight:700; }
+  .push small { display:block; font-size:23px; font-weight:500; color:var(--ink2); margin-top:6px; }
+
+  /* scene 2/3 labels */
+  .rowlbl { font-size:22px; font-weight:700; text-align:right; width:250px; }
+  .num { font-family:"JetBrains Mono"; font-size:22px; text-align:center; position:absolute; transform-origin:center; white-space:nowrap; }
+  .wpill { font-family:"JetBrains Mono"; font-size:24px; font-weight:600; padding:5px 12px; border-radius:10px; position:absolute; }
+  .formula { padding:18px 28px; font-size:31px; }
+  .calc { left:300px; width:1540px; top:758px; height:104px; box-sizing:border-box; padding:0 30px; display:flex; align-items:center; gap:26px; font-size:26px; }
+  .calc .k2 { font-size:22px; font-weight:700; color:var(--ink3); white-space:nowrap; }
+  .calc .k { font-size:18px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--ink3); white-space:nowrap; }
+  .calc .state { position:absolute; left:30px; right:30px; top:0; bottom:0; display:flex; align-items:center; gap:24px; }
+  .case-pill { font-size:20px; font-weight:700; padding:7px 14px; border-radius:999px; background:var(--paper2); color:var(--ink2); white-space:nowrap; }
+
+  /* scene 4 */
+  .node { padding:16px 22px; text-align:center; font-size:26px; font-weight:600; line-height:1.25; width:300px; height:132px; box-sizing:border-box; display:flex; flex-direction:column; justify-content:center; }
+  .node small { display:block; font-size:20px; font-weight:500; color:var(--ink2); margin-top:4px; }
+  .node.st { border-color:#a7c1f5; background:var(--stbg); }
+  .node.te { border-color:#f0a2a5; background:var(--tbg); }
+  .node.lo { border-color:#f8c9ad; background:#fff4ec; }
+  .node.ge { border-color:#d6c9f7; background:#f5f1ff; }
+
+  /* scene 5 */
+  .stat { padding:24px 30px; width:700px; box-sizing:border-box; }
+  .stat .n { font-family:Fraunces; font-weight:700; font-size:78px; line-height:1; letter-spacing:-.02em; }
+  .stat .w { font-size:27px; font-weight:700; margin-top:10px; }
+  .stat .x { font-size:21px; color:var(--ink3); margin-top:6px; }
+  .katex { font-size:1.08em; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <svg id="defs" width="0" height="0" style="position:absolute">
+    <defs>
+      <marker id="ah-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e5484d"/></marker>
+      <marker id="ah-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2f6fe4"/></marker>
+      <marker id="ah-k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#857b73"/></marker>
+      <marker id="ah-o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f26b3a"/></marker>
+      <marker id="ah-v" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7b4fe0"/></marker>
+    </defs>
+  </svg>
+
+  <div id="logo" class="abs grad-text">SWIFT</div>
+  <div id="venue" class="abs">NEURIPS 2025</div>
+  <div id="chapters" class="abs"><span>Self-play</span><span>Token importance</span><span>Different tokenizers</span><span>Training</span><span>Results</span></div>
+
+  <!-- ===== scene 0: title ===== -->
+  <div id="s0" class="scene">
+    <div class="abs pill"><span class="venue-pill">NeurIPS 2025</span></div>
+    <div class="abs wm grad-text">SWIFT</div>
+    <div class="abs sub"><b>S</b>elf-Play <b>W</b>e<b>i</b>ghted <b>F</b>ine-<b>T</b>uning</div>
+    <div class="abs title">Token-Level Self-Play with Importance-Aware Guidance for Large Language Models</div>
+    <div class="abs auth">Tue Le · Hoang Tran Vuong · Quyen Tran · Linh Ngo Van · Mehrtash Harandi · Trung Le</div>
+    <div class="abs aff">Hanoi University of Science and Technology · Rutgers University · Monash University</div>
+    <div class="abs strip" id="s0strip"></div>
+  </div>
+
+  <!-- ===== scene 1: self-play recap ===== -->
+  <div id="s1" class="scene">
+    <div class="abs card prompt" id="s1prompt"><small>Prompt <span class="lc">x</span></small><span>Who is Taylor Swift?</span></div>
+    <div class="abs" id="s1ylbl" style="left:150px;top:318px"><span class="tag" style="background:#fff1e8;color:var(--odeep)"><span class="lc">y</span> · human-written answer</span></div>
+    <div class="abs row" id="s1y" style="left:150px;top:372px"></div>
+    <div class="abs" id="s1rlbl" style="left:150px;top:588px"><span class="tag" style="background:#f2edff;color:var(--violet)"><span class="lc">y′</span> · the model's own answer</span></div>
+    <div class="abs row" id="s1r" style="left:150px;top:642px"></div>
+    <div class="abs push" id="s1up" style="left:1475px;top:376px;color:var(--odeep)">↑ raise likelihood<small id="s1upx">…of every token, even odd ones</small></div>
+    <div class="abs push" id="s1dn" style="left:1475px;top:646px;color:var(--violet)">↓ lower likelihood<small id="s1dnx">…of every token, even correct ones</small></div>
+    <div class="abs" id="s1unif" style="left:150px;top:528px;font-size:21px;color:var(--ink3);font-weight:600">uniform weight ω = 1 for every token</div>
+  </div>
+
+  <!-- ===== scene 2: teacher-guided importance ===== -->
+  <div id="s2" class="scene">
+    <div class="abs" id="s2leg" style="left:150px;top:160px;display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;align-items:center;gap:14px;font-size:25px"><i style="width:22px;height:22px;border-radius:6px;background:var(--teacher)"></i><b style="color:var(--teacher)">Teacher</b>&nbsp;stronger, frozen <span style="color:var(--ink3)">(e.g. Zephyr-7B)</span></div>
+      <div style="display:flex;align-items:center;gap:14px;font-size:25px"><i style="width:22px;height:22px;border-radius:6px;background:var(--student)"></i><b style="color:var(--student)">Student</b>&nbsp;being trained <span style="color:var(--ink3)">(e.g. Qwen1.5-1.8B)</span></div>
+    </div>
+    <div class="abs card formula" id="s2formula" style="right:120px;top:150px"></div>
+    <div class="abs" id="s2grid"></div>
+  </div>
+
+  <!-- ===== scene 3: different tokenizers ===== -->
+  <div id="s3" class="scene">
+    <div class="abs" id="s3y" style="left:300px;top:150px;font-size:30px;display:flex;align-items:center;gap:16px"><span style="color:var(--ink3)">y =</span><span class="mono" style="background:var(--paper2);border:1.5px solid var(--line);border-radius:12px;padding:6px 16px">Taylor Swift is a singer not an AI algorithm</span><span id="s3note" style="font-size:20px;color:var(--ink3)">(Ġ marks a leading space)</span></div>
+    <div class="abs" id="s3grid" style="left:0;top:0;width:1920px;height:1080px"></div>
+    <svg class="abs" id="s3svg" width="1920" height="1080" style="left:0;top:0;overflow:visible"></svg>
+    <div class="abs card calc" id="s3calc"></div>
+    <div class="abs card" id="s3case1" style="right:72px;top:150px;padding:14px 22px;font-size:24px"><b>Same tokenizer?</b> weights carry over 1-to-1: <span id="s3case1m"></span></div>
+  </div>
+
+  <!-- ===== scene 4: weighted self-play loop ===== -->
+  <div id="s4" class="scene">
+    <div class="abs" id="s4push" style="left:0;top:0;width:1920px;height:1080px"></div>
+    <div class="abs" id="s4loop" style="left:0;top:0;width:1920px;height:1080px"></div>
+  </div>
+
+  <!-- ===== scene 5: results ===== -->
+  <div id="s5" class="scene">
+    <div class="abs card" id="s5chart" style="left:120px;top:150px;width:920px;height:720px;box-sizing:border-box;padding:28px 34px"></div>
+    <div class="abs" id="s5stats" style="left:1090px;top:150px;display:flex;flex-direction:column;gap:22px"></div>
+  </div>
+
+  <!-- ===== scene 6: end card ===== -->
+  <div id="s6" class="scene">
+    <div class="abs" style="left:0;width:1920px;top:190px;text-align:center"><span class="venue-pill">NeurIPS 2025</span></div>
+    <div class="abs grad-text" style="left:0;width:1920px;top:270px;text-align:center;font-family:Fraunces;font-weight:700;font-size:210px;line-height:1;letter-spacing:-.04em">SWIFT</div>
+    <div class="abs" style="left:310px;width:1300px;top:510px;text-align:center;font-family:Fraunces;font-weight:600;font-size:44px;line-height:1.2">Token-Level Self-Play with Importance-Aware Guidance for Large Language Models</div>
+    <div class="abs" id="s6links" style="left:0;width:1920px;top:690px;display:flex;justify-content:center;gap:22px"></div>
+  </div>
+
+  <div class="abs" id="illus">illustrative values</div>
+  <div id="caps"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script>
+"use strict";
+/* ================================================================ timing */
+const DURATION = 95;
+const SC = { s0:[0,6.2], s1:[6.0,19.2], s2:[19.0,36.2], s3:[36.0,64.2], s4:[64.0,76.2], s5:[76.0,89.2], s6:[89.0,95] };
+const CHAPTER = [[6.0,19.2],[19.0,36.2],[36.0,64.2],[64.0,76.2],[76.0,89.2]];
+const CAPS = [
+  [6.3, 12.6, 'Self-play fine-tuning (SPIN) teaches a model to prefer the <b>human-written answer y</b> over <b>its own answer y′</b>, with no preference labels.'],
+  [12.6, 19.0, 'But every token gets <b>the same push</b>, although human answers contain odd tokens and the model\'s own answers contain good ones.'],
+  [19.2, 25.4, 'SWIFT asks a stronger <span class="t">teacher</span>. Teacher and <span class="s">student</span> both score how likely each token of y is.'],
+  [25.4, 30.8, 'Where the teacher is far more confident than the student, the token gets a <b>high importance weight ω</b>.'],
+  [30.8, 36.0, 'The log-ratio is clipped to [L, U] for stability: <b>one offline forward pass</b>, no extra models to train.'],
+  [36.2, 42.4, 'But teacher and student rarely share a tokenizer: the <span class="t">teacher</span> reads “Taylor” as one token, the <span class="s">student</span> as two.'],
+  [42.4, 48.4, 'SWIFT aligns both on <span class="c">shared components</span>: every full word together with its leading whitespace.'],
+  [48.4, 58.4, 'Each <span class="s">student token</span> averages D(a − b) over the <span class="t">teacher tokens</span> in its component.'],
+  [58.4, 64.0, 'This works for any pair of tokenizers (BPE, SentencePiece, WordPiece) at O(n) cost.'],
+  [64.2, 70.0, 'The weights reshape self-play: important tokens of y are raised harder, and y′ is lowered <b>token by token</b>.'],
+  [70.0, 76.0, 'Then repeat: the improved student answers again, the teacher re-weighs, and training continues.'],
+  [76.2, 82.6, 'With only SFT data, SWIFT beats alignment methods trained on <b>62k preference pairs</b>.'],
+  [82.6, 89.0, 'It also beats knowledge-distillation baselines, and weighs tokens <b>about 5× faster</b> than TIS-DPO.'],
+];
+
+/* ================================================================ helpers */
+const $ = (s) => document.querySelector(s);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = (x) => (x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const P = (t, a, b) => ease(clamp((t - a) / (b - a)));
+function kf(el, t, frames) {
+  const st = []; let cur = { o: 1, x: 0, y: 0, s: 1 };
+  for (const [tt, p] of frames) { cur = { ...cur, ...p }; st.push([tt, cur]); }
+  let v;
+  if (t <= st[0][0]) v = st[0][1];
+  else if (t >= st[st.length - 1][0]) v = st[st.length - 1][1];
+  else { let i = 0; while (t >= st[i + 1][0]) i++; const [t0, a] = st[i], [t1, b] = st[i + 1]; const f = ease((t - t0) / (t1 - t0)); v = {}; for (const k in b) v[k] = a[k] + (b[k] - a[k]) * f; }
+  el.style.opacity = v.o.toFixed(3);
+  el.style.transform = `translate(${v.x.toFixed(2)}px,${v.y.toFixed(2)}px) scale(${v.s.toFixed(4)})`;
+  el.style.visibility = v.o <= 0.002 ? "hidden" : "visible";
+}
+const show = (el, t, a, b, { dy = 18, f = 0.45, dx = 0, s0 = 1 } = {}) =>
+  kf(el, t, [[a, { o: 0, y: dy, x: dx, s: s0 }], [a + f, { o: 1, y: 0, x: 0, s: 1 }], [b - f, { o: 1, y: 0, x: 0, s: 1 }], [b, { o: 0, y: 0, x: 0, s: 1 }]]);
+const make = (tag, cls, html, parent) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; };
+const tok = (t) => t.replace(/^Ġ/, '<span class="sp">Ġ</span>');
+const K = 1, MU = 1, LO = -0.5, HI = 1.5;
+const D = (x) => K * Math.exp(MU * clamp(x, LO, HI));
+const W_MIN = D(LO), W_MAX = D(HI);
+const RAMP = [[255,241,231],[253,186,140],[242,107,58],[194,65,12]], STOPS = [0, .4, .75, 1];
+function heat(w) {
+  const s = clamp((Math.log(w) - Math.log(W_MIN)) / (Math.log(W_MAX) - Math.log(W_MIN)));
+  let i = 0; while (i < STOPS.length - 2 && s > STOPS[i + 1]) i++;
+  const f = (s - STOPS[i]) / (STOPS[i + 1] - STOPS[i]);
+  return { rgb: RAMP[i].map((v, j) => v + (RAMP[i + 1][j] - v) * f), s };
+}
+const mix = (a, b, f) => a.map((v, i) => Math.round(v + (b[i] - v) * f));
+const rgb = (c) => `rgb(${c.join(",")})`;
+function paintHeat(chip, w, f, base = [255, 255, 255], baseBorder = "#e4d6c9") {
+  const h = heat(w);
+  chip.style.background = rgb(mix(base, h.rgb.map(Math.round), f));
+  const dark = h.s > 0.62 && f > 0.5;
+  chip.style.color = dark ? "#fff" : "#1f1a17";
+  chip.style.borderColor = f > 0.5 ? (h.s > 0.62 ? "transparent" : `rgba(194,65,12,${0.2 + h.s * 0.3})`) : baseBorder;
+}
+const fmt = (v, d = 2) => (v < 0 ? "−" : "") + Math.abs(v).toFixed(d);
+const fmtS = (v, d = 1) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(d);
+const kx = (src, display = false) => katex.renderToString(src, { throwOnError: false, displayMode: display });
+
+/* ================================================================ data */
+const WT = ["Taylor","ĠSwift","Ġis","Ġa","Ġsinger","Ġnot","Ġan","ĠAI","Ġalgorithm"];
+const WA = [-2.1,-0.3,-0.6,-0.7,-1.2,-2.4,-1.0,-1.6,-1.5];
+const WB = [-3.0,-1.3,-0.5,-0.8,-2.6,-1.9,-1.1,-3.2,-3.0];
+const WW = WA.map((a, i) => D(a - WB[i]));
+const WORDS = ["Taylor","Swift","is","a","singer","not","an","AI","algorithm"];
+const TEA = [["Taylor",0,-2.1],["ĠSwift",1,-0.3],["Ġis",2,-0.6],["Ġa",3,-0.7],["Ġsinger",4,-1.2],["Ġnot",5,-2.4],["Ġan",6,-1.0],["ĠAI",7,-1.6],["Ġalgo",8,-2.0],["rithm",8,-0.1]];
+const STU = [["Tay",0,-3.0],["lor",0,-0.5],["ĠSwift",1,-1.3],["Ġis",2,-0.5],["Ġa",3,-0.8],["Ġsinger",4,-2.6],["Ġnot",5,-1.9],["Ġan",6,-1.1],["ĠAI",7,-3.2],["Ġalgorithm",8,-3.0]];
+const SW = STU.map(([, c, b]) => { const ts = TEA.filter((x) => x[1] === c); return ts.reduce((s, x) => s + D(x[2] - b), 0) / ts.length; });
+const REJ = ["Taylor","ĠSwift","Ġis","Ġan","ĠAmerican","Ġsinger","Ġand","Ġsongwriter"];
+const REJW = [1.2, 1.0, 0.8, 1.6, 2.4, 0.9, 0.7, 2.1];
+
+/* ================================================================ build */
+const R = {}; // element registry
+function build() {
+  // captions
+  R.caps = CAPS.map(([a, b, html]) => make("div", "abs cap", html, $("#caps")));
+  R.chapters = Array.from(document.querySelectorAll("#chapters span"));
+
+  // scene 0 strip
+  R.s0 = WT.map((t, i) => {
+    const col = make("div", "tcol", `<div class="wbar"></div><span class="chip" style="font-size:26px;padding:7px 14px">${tok(t)}</span>`, $("#s0strip"));
+    return { col, bar: col.querySelector(".wbar"), chip: col.querySelector(".chip") };
+  });
+
+  // scene 1 rows
+  const mkRow = (host, toks) => toks.map((t) => {
+    const col = make("div", "tcol", `<span class="chip">${t}</span><div class="wbar" style="height:0px;width:54px"></div>`, host);
+    col.style.gap = "12px";
+    return { col, chip: col.querySelector(".chip"), bar: col.querySelector(".wbar") };
+  });
+  R.s1y = mkRow($("#s1y"), WORDS);
+  R.s1r = mkRow($("#s1r"), ["Taylor","Swift","is","an","American","singer","and","songwriter"]);
+
+  // scene 2 grid (shared tokenizer, word level)
+  const g2 = $("#s2grid");
+  const lbls = [["likelihood", 292, "var(--ink2)"], ["token y<sub>t</sub>", 496, "var(--ink)"], ["log π<sub>T</sub>", 566, "var(--teacher)"], ["log π<sub>S</sub>", 606, "var(--student)"], ["log-ratio a − b", 660, "var(--ink2)"], ["weight ω", 732, "var(--ink)"]];
+  R.s2lbl = lbls.map(([h, y, c]) => { const e = make("div", "abs rowlbl", h, g2); e.style.left = "110px"; e.style.top = y + "px"; e.style.color = c; return e; });
+  const chipRow = make("div", "abs row", "", g2); chipRow.style.left = "400px"; chipRow.style.top = "490px"; chipRow.style.gap = "22px";
+  R.s2 = WT.map((t, i) => {
+    const chip = make("span", "chip", tok(t), chipRow);
+    return { chip, i };
+  });
+  // formula
+  $("#s2formula").innerHTML = kx("\\omega_t = k\\cdot\\exp\\Big(\\mu\\cdot\\mathrm{clamp}\\Big(\\log\\frac{\\pi_{\\theta^T}(y_t\\mid x,y_{<t})}{\\pi_{\\theta^S}(y_t\\mid x,y_{<t})},\\,L,\\,U\\Big)\\Big)") +
+    `<div style="font-size:20px;color:var(--ink3);margin-top:8px;text-align:center">k = μ = 1 · L = −0.5 · U = 1.5 · ω ∈ [0.61, 4.48]</div>`;
+
+  // scene 3 rows
+  const g3 = $("#s3grid");
+  const rows3 = [["Teacher token", 300, "var(--teacher)"], ["Shared component", 437, "var(--shared)"], ["Student token", 574, "var(--student)"], ["Token weight ω", 696, "var(--ink)"]];
+  R.s3lbl = rows3.map(([h, y, c]) => { const e = make("div", "abs rowlbl", h, g3); e.style.left = "30px"; e.style.top = y + "px"; e.style.color = c; return e; });
+  R.s3t = TEA.map(([t]) => make("span", "abs chip t", tok(t), g3));
+  R.s3c = WORDS.map((w) => make("span", "abs chip c", w, g3));
+  R.s3s = STU.map(([t]) => make("span", "abs chip s", tok(t), g3));
+  R.s3a = TEA.map(([, , a], i) => make("div", "num", `a<sup>${i + 1}</sup>=${fmt(a, 1)}`, g3));
+  R.s3b = STU.map(([, , b], i) => make("div", "num", `b<sup>${i + 1}</sup>=${fmt(b, 1)}`, g3));
+  R.s3w = SW.map((w) => make("div", "wpill", w.toFixed(2), g3));
+  R.s3a.forEach((e) => (e.style.color = "var(--teacher)")); R.s3b.forEach((e) => (e.style.color = "var(--student)"));
+  $("#s3case1m").innerHTML = kx("\\omega_t=\\omega_t^{\\mathrm{raw}}");
+
+  // calc states for the walkthrough
+  const calcStates = [
+    ["1 teacher token → 2 student tokens", "\\texttt{Tay}:\\;\\omega^{1}_s = D(a^1-b^1) = D(0.9) = \\mathbf{2.46}"],
+    ["1 teacher token → 2 student tokens", "\\texttt{lor}:\\;\\omega^{2}_s = D(a^1-b^2) = D(-1.6) = D(-0.5) = \\mathbf{0.61}\\;\\;(\\text{clipped})"],
+    ["1 teacher token ↔ 1 student token", "\\texttt{Swift}:\\;\\omega^{3}_s = D(a^2-b^3) = D(1.0) = \\mathbf{2.72}"],
+    ["2 teacher tokens → 1 student token", "\\texttt{algorithm}:\\;\\omega^{10}_s = \\tfrac12\\big[D(a^9-b^{10}) + D(a^{10}-b^{10})\\big] = \\tfrac12\\big[2.72 + 4.48\\big] = \\mathbf{3.60}"],
+  ];
+  const calc = $("#s3calc");
+    R.s3calc = calcStates.map(([c, f]) => make("div", "state", `<span class="case-pill">${c}</span><span style="white-space:nowrap">${kx(f)}</span>`, calc));
+  R.s3calcDefault = make("div", "state", `<span>${kx("D(x) = k\\cdot\\exp\\big(\\mu\\cdot\\mathrm{clamp}(x, L, U)\\big)")}</span><span style="color:var(--ink3);font-size:24px">applied to teacher log-prob a minus student log-prob b</span>`, calc);
+
+  // scene 4: push rows
+  const p4 = $("#s4push");
+  R.s4ylbl = make("div", "abs", `<span class="tag" style="background:#fff1e8;color:var(--odeep)"><span class="lc">y</span> · raise likelihood, weighted by <span class="lc">ω</span></span>`, p4);
+  R.s4rlbl = make("div", "abs", `<span class="tag" style="background:#f2edff;color:var(--violet)"><span class="lc">y′</span> · lower likelihood, weighted by <span class="lc">ω′</span></span>`, p4);
+  R.s4ylbl.style.left = "150px"; R.s4ylbl.style.top = "220px"; R.s4rlbl.style.left = "150px"; R.s4rlbl.style.top = "552px";
+  const yrow = make("div", "abs row", "", p4); yrow.style.left = "150px"; yrow.style.top = "276px"; yrow.style.height = "236px"; yrow.style.gap = "18px";
+  const rrow = make("div", "abs row", "", p4); rrow.style.left = "150px"; rrow.style.top = "604px"; rrow.style.gap = "18px";
+  const mkPush = (host, toks, ws, up) => toks.map((t, i) => {
+    const col = make("div", "tcol", "", host); col.style.gap = "8px";
+    const len = 30 + ws[i] * 30;
+    const svg = `<svg width="40" height="${len + 6}" style="overflow:visible"><line x1="20" x2="20" y1="${up ? len : 4}" y2="${up ? 6 : len}" stroke="${up ? "#f26b3a" : "#7b4fe0"}" stroke-width="${3 + ws[i] * 1.6}" stroke-linecap="round" marker-end="url(#ah-${up ? "o" : "v"})"/></svg>`;
+    const arrow = make("div", "", svg, null);
+    const chip = make("span", "chip", tok(t), null);
+    if (up) { col.appendChild(arrow); col.appendChild(chip); } else { col.style.justifyContent = "flex-start"; col.appendChild(chip); col.appendChild(arrow); }
+    const h = heat(ws[i]); chip.style.background = rgb(h.rgb.map(Math.round)); chip.style.color = h.s > .62 ? "#fff" : "#1f1a17"; chip.style.borderColor = h.s > .62 ? "transparent" : `rgba(194,65,12,${.2 + h.s * .3})`;
+    return { col, arrow, chip };
+  });
+  R.s4y = mkPush(yrow, WT, WW, true);
+  R.s4r = mkPush(rrow, REJ, REJW, false);
+  rrow.style.alignItems = "flex-start";
+
+  // scene 4: loop
+  const l4 = $("#s4loop");
+  const nodes = [
+    ["st", "Student π<sub>θ<sub>k</sub></sub>", "current model"],
+    ["ge", "Generate y′", "for 50k SFT prompts"],
+    ["te", "Teacher weighs tokens", "ω for every token of y and y′"],
+    ["lo", "Weighted self-play update", "minimize ℓ(u − v)"],
+  ];
+  R.s4nodes = nodes.map(([c, h, s], i) => { const e = make("div", `abs card node ${c}`, `<div>${h}</div><small>${s}</small>`, l4); e.style.left = (150 + i * 430) + "px"; e.style.top = "420px"; return e; });
+  const loopSvg = make("div", "abs", `<svg width="1920" height="1080" style="overflow:visible">
+    ${[0,1,2].map((i) => `<line x1="${150 + i * 430 + 306}" y1="486" x2="${150 + (i + 1) * 430 - 8}" y2="486" stroke="#857b73" stroke-width="3" marker-end="url(#ah-k)"/>`).join("")}
+    <path id="looppath" d="M ${150 + 3 * 430 + 150} 556 C ${150 + 3 * 430 + 150} 720, 300 720, 300 562" fill="none" stroke="#ec4f6b" stroke-width="3.5" stroke-dasharray="10 8" marker-end="url(#ah-o)"/>
+  </svg>`, l4);
+  loopSvg.style.left = "0"; loopSvg.style.top = "0";
+  R.s4loopsvg = loopSvg;
+  R.s4back = make("div", "abs", `<span style="font-size:26px;font-weight:700;color:var(--coral)">π<sub>θ<sub>k+1</sub></sub> becomes the new student</span>`, l4); R.s4back.style.left = "760px"; R.s4back.style.top = "690px";
+  R.s4iter = make("div", "abs", "", l4); R.s4iter.style.left = "150px"; R.s4iter.style.top = "250px";
+  R.s4iter.innerHTML = `<div style="font-size:24px;font-weight:700;letter-spacing:.08em;color:var(--ink3);text-transform:uppercase">Self-play iteration</div><div style="display:flex;gap:16px;margin-top:12px">${[0,1,2,3].map((k) => `<span class="it" style="font-family:Fraunces;font-weight:700;font-size:58px;width:96px;height:96px;display:grid;place-items:center;border-radius:22px;border:2.5px solid var(--line);background:#fff;color:var(--ink3)">${k}</span>`).join("")}</div>`;
+  R.s4its = Array.from(R.s4iter.querySelectorAll(".it"));
+  R.s4note = make("div", "abs", `<span style="font-size:25px;color:var(--ink2)">The teacher only <b>scores</b> tokens offline. It never generates text and is never matched logit-by-logit.</span>`, l4); R.s4note.style.left = "150px"; R.s4note.style.top = "800px";
+
+  // scene 5: chart
+  const ch = $("#s5chart");
+  const methods = [["SWIFT", 47.46, true], ["TIS-DPO", 45.80], ["IPO", 45.66], ["SPIN", 43.20], ["DPO", 43.17], ["TDPO", 43.15], ["SFT", 42.76]];
+  ch.innerHTML = `<div style="font-size:30px;font-weight:700">Average over 6 Open LLM Leaderboard tasks</div><div style="font-size:22px;color:var(--ink3);margin-top:4px">Qwen1.5-1.8B student · DPO-family baselines use 62k GPT-4-labeled preference pairs</div>`;
+  const W5 = 850, x0 = 170, x1 = 760, lo = 42, hi = 48;
+  const X = (v) => x0 + (v - lo) / (hi - lo) * (x1 - x0);
+  let svg5 = `<svg width="${W5}" height="560" style="margin-top:22px;overflow:visible">`;
+  for (let v = 42; v <= 48; v++) svg5 += `<line x1="${X(v)}" x2="${X(v)}" y1="10" y2="510" stroke="#efe6dd" stroke-width="2"/><text x="${X(v)}" y="545" font-size="22" fill="#857b73" text-anchor="middle" font-family="DM Sans">${v}</text>`;
+  svg5 += `<line x1="${X(42.76)}" x2="${X(42.76)}" y1="0" y2="515" stroke="#857b73" stroke-dasharray="6 6" stroke-width="2"/>`;
+  methods.forEach(([n, v, ours], i) => {
+    const cy = 40 + i * 70;
+    svg5 += `<text x="${x0 - 22}" y="${cy}" font-size="26" font-weight="${ours ? 700 : 500}" fill="${ours ? "#1f1a17" : "#4f4640"}" text-anchor="end" dominant-baseline="middle" font-family="DM Sans">${n}</text>`;
+    svg5 += `<g class="dot" data-v="${v}" data-cy="${cy}" data-ours="${ours ? 1 : 0}"><line x1="${X(42.76)}" y1="${cy}" x2="${X(42.76)}" y2="${cy}" stroke="${ours ? "#f26b3a" : "#cdc4bb"}" stroke-width="4" stroke-linecap="round" opacity=".6"/><circle cx="${X(42.76)}" cy="${cy}" r="${ours ? 15 : 11}" fill="${ours ? "#f26b3a" : "#b3aaa1"}" stroke="#fff" stroke-width="3"/><text x="0" y="${cy}" font-size="25" font-weight="${ours ? 700 : 500}" fill="#1f1a17" dominant-baseline="middle" font-family="DM Sans">${v.toFixed(2)}</text></g>`;
+  });
+  svg5 += `<text x="${X(42.76) + 8}" y="0" font-size="19" fill="#857b73" font-family="DM Sans">SFT start</text></svg>`;
+  ch.insertAdjacentHTML("beforeend", svg5);
+  R.s5dots = Array.from(ch.querySelectorAll(".dot")).map((g) => ({ g, v: +g.dataset.v, X }));
+  const stats = [
+    ["+19.5", "GSM8k points over SPIN", "37.93 vs. 18.42 with the same SFT data"],
+    ["29.20", "ROUGE-L as a distillation method", "Qwen2.5-7B → GPT2-1.5B, best of SFT, ULD, MinED, DSKD"],
+    ["≈5×", "faster token weighting than TIS-DPO", "3.07 h vs. 15.25 h per iteration, no extra models"],
+  ];
+  R.s5stats = stats.map(([n, w, x]) => make("div", "card stat", `<div class="n grad-text">${n}</div><div class="w">${w}</div><div class="x">${x}</div>`, $("#s5stats")));
+
+  // scene 6 links
+  R.s6links = [["Paper", "openreview.net/forum?id=3VvdoCcVPU"], ["Code", "github.com/tue09/SWIFT"], ["Project page", "tue09.github.io/SWIFT.github.io"]]
+    .map(([k, v]) => make("div", "card", `<div style="padding:16px 26px"><div style="font-size:18px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--odeep)">${k}</div><div class="mono" style="font-size:24px;margin-top:4px">${v}</div></div>`, $("#s6links")));
+}
+
+/* layout that depends on measured text widths (scene 2 and 3) */
+function layout() {
+  // ---- scene 2: bars + numbers aligned to the chips
+  const g2 = $("#s2grid");
+  R.s2.forEach((o) => {
+    const r = o.chip.getBoundingClientRect(), cx = r.left + r.width / 2;
+    o.cx = cx;
+    const pT = Math.exp(WA[o.i]), pS = Math.exp(WB[o.i]);
+    const hT = pT / 0.75 * 170 + 6, hS = pS / 0.75 * 170 + 6;
+    o.barT = make("div", "abs", "", g2); o.barS = make("div", "abs", "", g2);
+    [[o.barT, hT, "#e5484d", -17], [o.barS, hS, "#2f6fe4", 17]].forEach(([b, h, c, dx]) => {
+      Object.assign(b.style, { left: cx + dx - 14 + "px", top: 470 - h + "px", width: "28px", height: h + "px", background: c, borderRadius: "7px 7px 3px 3px", transformOrigin: "50% 100%" });
+    });
+    o.nT = make("div", "num", fmt(WA[o.i], 1), g2); o.nS = make("div", "num", fmt(WB[o.i], 1), g2);
+    o.nT.style.color = "var(--teacher)"; o.nS.style.color = "var(--student)";
+    const d = WA[o.i] - WB[o.i];
+    o.nD = make("div", "num", fmtS(d, 1), g2); o.nD.style.fontWeight = "600";
+    o.nW = make("div", "wpill", WW[o.i].toFixed(2), g2);
+    [[o.nT, 566], [o.nS, 606], [o.nD, 654], [o.nW, 728]].forEach(([e, y]) => { const w = e.getBoundingClientRect().width; e.style.left = cx - w / 2 + "px"; e.style.top = y + "px"; });
+    if (d > HI || d < LO) { o.clip = make("div", "num", `clip → ${fmtS(clamp(d, LO, HI), 1)}`, g2); o.clip.style.fontSize = "17px"; o.clip.style.color = "var(--ink3)"; const w = o.clip.getBoundingClientRect().width; o.clip.style.left = cx - w / 2 + "px"; o.clip.style.top = "688px"; }
+  });
+
+  // ---- scene 3: columns per shared component
+  const gap = 10, colGap = 30, left0 = 320;
+  const widths = WORDS.map((_, c) => {
+    const wT = TEA.map((x, i) => [x, i]).filter(([x]) => x[1] === c).reduce((s, [, i]) => s + R.s3t[i].offsetWidth + gap, -gap);
+    const wS = STU.map((x, i) => [x, i]).filter(([x]) => x[1] === c).reduce((s, [, i]) => s + R.s3s[i].offsetWidth + gap, -gap);
+    return Math.max(wT, wS, R.s3c[c].offsetWidth);
+  });
+  const total = widths.reduce((s, w) => s + w, 0) + colGap * (WORDS.length - 1);
+  let x = left0 + (1890 - left0 - total) / 2;
+  const centers = widths.map((w) => { const c = x + w / 2; x += w + colGap; return c; });
+  const place = (els, idxs, cx, y) => {
+    const ws = idxs.map((i) => els[i].offsetWidth); const tot = ws.reduce((s, w) => s + w, 0) + gap * (ws.length - 1);
+    let xx = cx - tot / 2; idxs.forEach((i, k) => { els[i].style.left = xx + "px"; els[i].style.top = y + "px"; xx += ws[k] + gap; });
+  };
+  const yT = 292, yC = 430, yS = 566;
+  WORDS.forEach((_, c) => {
+    place(R.s3t, TEA.map((x, i) => [x, i]).filter(([x]) => x[1] === c).map(([, i]) => i), centers[c], yT);
+    place(R.s3c, [c], centers[c], yC);
+    place(R.s3s, STU.map((x, i) => [x, i]).filter(([x]) => x[1] === c).map(([, i]) => i), centers[c], yS);
+  });
+  const ctr = (e) => ({ x: e.offsetLeft + e.offsetWidth / 2, top: e.offsetTop, bot: e.offsetTop + e.offsetHeight });
+  R.s3a.forEach((e, i) => { const c = ctr(R.s3t[i]); e.style.left = c.x - e.offsetWidth / 2 + "px"; e.style.top = c.top - 36 + "px"; });
+  R.s3b.forEach((e, i) => { const c = ctr(R.s3s[i]); e.style.left = c.x - e.offsetWidth / 2 + "px"; e.style.top = c.bot + 8 + "px"; });
+  R.s3w.forEach((e, i) => { const c = ctr(R.s3s[i]); e.style.left = c.x - e.offsetWidth / 2 + "px"; e.style.top = "690px"; });
+  // arrows
+  const svg = $("#s3svg");
+  const path = (x1, y1, x2, y2, col, mk) => `<path d="M${x1} ${y1} C ${x1} ${(y1 + y2) / 2}, ${x2} ${(y1 + y2) / 2}, ${x2} ${y2}" fill="none" stroke="${col}" stroke-width="2.6" marker-end="url(#${mk})"/>`;
+  svg.innerHTML = TEA.map(([, c], i) => { const a = ctr(R.s3t[i]), b = ctr(R.s3c[c]); return path(a.x, a.bot + 4, b.x, b.top - 6, "#e5484d", "ah-r"); }).join("") +
+                  STU.map(([, c], i) => { const a = ctr(R.s3s[i]), b = ctr(R.s3c[c]); return path(a.x, a.top - 4, b.x, b.bot + 6, "#2f6fe4", "ah-b"); }).join("");
+  R.s3paths = Array.from(svg.querySelectorAll("path")).map((p) => { const L = p.getTotalLength(); p.style.strokeDasharray = L; p.style.strokeDashoffset = L; return { p, L, f: 0, mk: p.getAttribute("marker-end") }; });
+}
+
+/* ================================================================ render */
+function render(t) {
+  // chrome
+  const inMain = t > 6.0 && t < 89.2;
+  kf($("#chapters"), t, [[5.6, { o: 0, y: -10 }], [6.2, { o: 1, y: 0 }], [88.8, { o: 1 }], [89.3, { o: 0 }]]);
+  kf($("#logo"), t, [[5.6, { o: 0 }], [6.2, { o: 1 }], [88.8, { o: 1 }], [89.3, { o: 0 }]]);
+  kf($("#venue"), t, [[5.6, { o: 0 }], [6.2, { o: 1 }], [88.8, { o: 1 }], [89.3, { o: 0 }]]);
+  R.chapters.forEach((c, i) => c.classList.toggle("on", t >= CHAPTER[i][0] && t < CHAPTER[i][1] && inMain));
+  R.caps.forEach((c, i) => show(c, t, CAPS[i][0], CAPS[i][1], { dy: 10, f: 0.3 }));
+  kf($("#illus"), t, [[19.6, { o: 0 }], [20.2, { o: 1 }], [75.6, { o: 1 }], [76.1, { o: 0 }]]);
+  for (const k in SC) show($("#" + k), t, SC[k][0], SC[k][1], { dy: 0, f: 0.5 });
+
+  if (t < 6.4) s0(t);
+  if (t > 5.8 && t < 19.4) s1(t);
+  if (t > 18.8 && t < 36.4) s2(t);
+  if (t > 35.8 && t < 64.4) s3(t);
+  if (t > 63.8 && t < 76.4) s4(t);
+  if (t > 75.8 && t < 89.4) s5(t);
+  if (t > 88.8) s6(t);
+}
+
+function s0(t) {
+  const els = ["#s0 .pill", "#s0 .wm", "#s0 .sub", "#s0 .title", "#s0 .auth", "#s0 .aff"].map((s) => $(s));
+  els.forEach((e, i) => kf(e, t, [[0.2 + i * 0.25, { o: 0, y: 22 }], [0.9 + i * 0.25, { o: 1, y: 0 }]]));
+  kf($("#s0strip"), t, [[1.6, { o: 0, y: 20 }], [2.3, { o: 1, y: 0 }]]);
+  const f = P(t, 2.8, 4.2);
+  R.s0.forEach((o, i) => {
+    const w = 1 + (WW[i] - 1) * f;
+    o.bar.style.height = (w / W_MAX) * 90 + 10 + "px";
+    o.bar.style.background = f > 0 ? rgb(mix([215, 207, 199], heat(WW[i]).rgb.map(Math.round), f)) : "#d7cfc7";
+    paintHeat(o.chip, WW[i], f);
+  });
+}
+
+function s1(t) {
+  kf($("#s1prompt"), t, [[6.3, { o: 0, x: -30 }], [7.0, { o: 1, x: 0 }]]);
+  kf($("#s1ylbl"), t, [[6.8, { o: 0, y: 10 }], [7.3, { o: 1, y: 0 }]]);
+  kf($("#s1rlbl"), t, [[8.6, { o: 0, y: 10 }], [9.1, { o: 1, y: 0 }]]);
+  R.s1y.forEach((o, i) => kf(o.col, t, [[7.0 + i * 0.12, { o: 0, y: 16 }], [7.45 + i * 0.12, { o: 1, y: 0 }]]));
+  R.s1r.forEach((o, i) => kf(o.col, t, [[8.8 + i * 0.12, { o: 0, y: 16 }], [9.25 + i * 0.12, { o: 1, y: 0 }]]));
+  kf($("#s1up"), t, [[10.2, { o: 0, y: 14 }], [10.8, { o: 1, y: 0 }]]);
+  kf($("#s1dn"), t, [[10.6, { o: 0, y: -14 }], [11.2, { o: 1, y: 0 }]]);
+  // uniform bars
+  const fb = P(t, 12.8, 13.8);
+  [...R.s1y, ...R.s1r].forEach((o) => { o.bar.style.height = fb * 46 + "px"; o.bar.style.opacity = fb; });
+  kf($("#s1unif"), t, [[13.2, { o: 0 }], [13.8, { o: 1 }]]);
+  $("#s1unif").style.top = "528px";
+  // callouts: odd tokens in y, correct tokens in y'
+  const fc = P(t, 14.6, 15.4);
+  [5, 6, 7, 8].forEach((i) => { R.s1y[i].chip.style.boxShadow = `0 0 0 ${fc * 5}px rgba(242,166,0,${0.45 * fc})`; R.s1y[i].chip.style.borderStyle = fc > .5 ? "dashed" : "solid"; R.s1y[i].chip.style.borderColor = fc > .5 ? "#e0a100" : "#e4d6c9"; });
+  [0, 1, 4, 5, 7].forEach((i) => { R.s1r[i].chip.style.boxShadow = `0 0 0 ${fc * 5}px rgba(18,165,148,${0.35 * fc})`; R.s1r[i].chip.style.borderColor = fc > .5 ? "#12a594" : "#e4d6c9"; });
+  kf($("#s1upx"), t, [[14.8, { o: 0 }], [15.4, { o: 1 }]]);
+  kf($("#s1dnx"), t, [[15.2, { o: 0 }], [15.8, { o: 1 }]]);
+}
+
+function s2(t) {
+  kf($("#s2leg"), t, [[19.2, { o: 0, x: -20 }], [19.8, { o: 1, x: 0 }]]);
+  R.s2lbl.forEach((e, i) => {
+    const at = [20.4, 19.6, 23.0, 23.4, 25.6, 28.2][i];
+    kf(e, t, [[at, { o: 0 }], [at + 0.5, { o: 1 }]]);
+  });
+  R.s2.forEach((o, i) => {
+    kf(o.chip, t, [[19.4 + i * 0.1, { o: 0, y: 14 }], [19.85 + i * 0.1, { o: 1, y: 0 }]]);
+    const gT = P(t, 20.6 + i * 0.12, 21.5 + i * 0.12), gS = P(t, 21.4 + i * 0.12, 22.3 + i * 0.12);
+    o.barT.style.transform = `scaleY(${gT})`; o.barT.style.opacity = gT > 0 ? 1 : 0;
+    o.barS.style.transform = `scaleY(${gS})`; o.barS.style.opacity = gS > 0 ? 1 : 0;
+    kf(o.nT, t, [[23.0 + i * 0.08, { o: 0, y: 8 }], [23.4 + i * 0.08, { o: 1, y: 0 }]]);
+    kf(o.nS, t, [[23.4 + i * 0.08, { o: 0, y: 8 }], [23.8 + i * 0.08, { o: 1, y: 0 }]]);
+    kf(o.nD, t, [[25.7 + i * 0.12, { o: 0, y: -10 }], [26.2 + i * 0.12, { o: 1, y: 0 }]]);
+    if (o.clip) kf(o.clip, t, [[27.6, { o: 0 }], [28.1, { o: 1 }]]);
+    const fw = P(t, 28.3 + i * 0.16, 29.0 + i * 0.16);
+    kf(o.nW, t, [[28.3 + i * 0.16, { o: 0, s: .7 }], [29.0 + i * 0.16, { o: 1, s: 1 }]]);
+    const h = heat(WW[i]); o.nW.style.background = rgb(h.rgb.map(Math.round)); o.nW.style.color = h.s > .62 ? "#fff" : "#1f1a17";
+    paintHeat(o.chip, WW[i], fw);
+    // highlight the three most important tokens at the end
+    const hi = [4, 7, 8].includes(i) ? P(t, 31.4, 32.2) : 0;
+    o.chip.style.boxShadow = `0 0 0 ${hi * 6}px rgba(242,107,58,${0.3 * hi})`;
+  });
+  kf($("#s2formula"), t, [[25.6, { o: 0, y: -14 }], [26.3, { o: 1, y: 0 }]]);
+}
+
+function s3(t) {
+  kf($("#s3y"), t, [[36.3, { o: 0, y: 12 }], [36.9, { o: 1, y: 0 }]]);
+  kf(R.s3lbl[0], t, [[37.2, { o: 0 }], [37.7, { o: 1 }]]);
+  kf(R.s3lbl[2], t, [[39.0, { o: 0 }], [39.5, { o: 1 }]]);
+  kf(R.s3lbl[1], t, [[42.6, { o: 0 }], [43.1, { o: 1 }]]);
+  kf(R.s3lbl[3], t, [[48.6, { o: 0 }], [49.1, { o: 1 }]]);
+  R.s3t.forEach((e, i) => kf(e, t, [[37.4 + i * 0.14, { o: 0, y: -30 }], [37.9 + i * 0.14, { o: 1, y: 0 }]]));
+  R.s3s.forEach((e, i) => kf(e, t, [[39.2 + i * 0.14, { o: 0, y: 30 }], [39.7 + i * 0.14, { o: 1, y: 0 }]]));
+  // mismatch pulse on Taylor / Tay+lor and algo+rithm / algorithm
+  const pulse = P(t, 40.8, 41.4) * (1 - P(t, 47.6, 48.2));
+  [[R.s3t[0], "229,72,77"], [R.s3s[0], "47,111,228"], [R.s3s[1], "47,111,228"], [R.s3t[8], "229,72,77"], [R.s3t[9], "229,72,77"], [R.s3s[9], "47,111,228"]]
+    .forEach(([e, c]) => (e.style.boxShadow = `0 0 0 ${pulse * 7}px rgba(${c},${0.28 * pulse})`));
+  R.s3c.forEach((e, i) => kf(e, t, [[42.8 + i * 0.1, { o: 0, s: .6 }], [43.3 + i * 0.1, { o: 1, s: 1 }]]));
+  R.s3paths.forEach((o, i) => {
+    const f = P(t, 43.6 + (i % 10) * 0.08, 44.8 + (i % 10) * 0.08);
+    o.f = f; o.p.style.strokeDashoffset = o.L * (1 - f);
+    o.p.setAttribute("marker-end", f > 0.93 ? o.mk : "none");
+  });
+  R.s3a.forEach((e, i) => kf(e, t, [[45.6 + i * 0.06, { o: 0 }], [46.0 + i * 0.06, { o: 1 }]]));
+  R.s3b.forEach((e, i) => kf(e, t, [[46.3 + i * 0.06, { o: 0 }], [46.7 + i * 0.06, { o: 1 }]]));
+  kf($("#s3calc"), t, [[48.4, { o: 0, y: 16 }], [49.0, { o: 1, y: 0 }]]);
+
+  // walkthrough: [student idx, start, end]
+  const walk = [[0, 49.0, 51.4], [1, 51.4, 53.4], [2, 53.4, 55.4], [9, 55.4, 58.6]];
+  let focus = -1;
+  walk.forEach(([si, a, b], k) => { show(R.s3calc[k], t, a, b, { dy: 8, f: 0.3 }); if (t >= a && t < b) focus = si; });
+  kf(R.s3calcDefault, t, [[58.5, { o: 0, y: 8 }], [59.0, { o: 1, y: 0 }]]);
+  // weights appear: walkthrough ones at their step, the rest after 58.6
+  const appear = SW.map((_, i) => { const w = walk.find((x) => x[0] === i); return w ? w[1] + 0.9 : 58.8 + i * 0.12; });
+  R.s3w.forEach((e, i) => {
+    kf(e, t, [[appear[i], { o: 0, s: .6 }], [appear[i] + 0.5, { o: 1, s: 1 }]]);
+    const h = heat(SW[i]); e.style.background = rgb(h.rgb.map(Math.round)); e.style.color = h.s > .62 ? "#fff" : "#1f1a17";
+    paintHeat(R.s3s[i], SW[i], P(t, appear[i], appear[i] + 0.6), [233, 240, 253], "#a7c1f5");
+  });
+  // focus dimming
+  const dimOn = t >= 49.0 && t < 58.6;
+  const fc = focus >= 0 ? STU[focus][1] : -1;
+  const setDim = (e, on) => { if (dimOn) e.style.filter = on ? "none" : "opacity(.22)"; else e.style.filter = "none"; };
+  R.s3t.forEach((e, i) => { setDim(e, TEA[i][1] === fc); setDim(R.s3a[i], TEA[i][1] === fc); });
+  R.s3s.forEach((e, i) => { setDim(e, i === focus); setDim(R.s3b[i], i === focus); setDim(R.s3w[i], i === focus); });
+  R.s3c.forEach((e, i) => setDim(e, i === fc));
+  R.s3paths.forEach(({ p, f }, i) => {
+    const on = i < TEA.length ? TEA[i][1] === fc : (i - TEA.length) === focus;
+    p.style.opacity = f > 0 ? (dimOn ? (on ? 1 : 0.12) : 0.85) : 0;
+  });
+  if (focus >= 0) R.s3s[focus].style.boxShadow = "0 0 0 6px rgba(242,107,58,.35)";
+  R.s3s.forEach((e, i) => { if (i !== focus && !(pulse > 0 && [0, 1, 9].includes(i))) e.style.boxShadow = "none"; });
+  kf($("#s3case1"), t, [[59.4, { o: 0, y: -12 }], [60.0, { o: 1, y: 0 }]]);
+  kf($("#s3note"), t, [[58.9, { o: 1 }], [59.3, { o: 0 }]]);
+}
+
+function s4(t) {
+  kf(R.s4ylbl, t, [[64.3, { o: 0 }], [64.8, { o: 1 }], [69.6, { o: 1 }], [70.1, { o: 0 }]]);
+  kf(R.s4rlbl, t, [[64.7, { o: 0 }], [65.2, { o: 1 }], [69.6, { o: 1 }], [70.1, { o: 0 }]]);
+  R.s4y.forEach((o, i) => {
+    kf(o.col, t, [[64.3 + i * 0.06, { o: 0, y: 10 }], [64.8 + i * 0.06, { o: 1, y: 0 }], [69.6, { o: 1, y: 0 }], [70.1, { o: 0, y: -10 }]]);
+    const g = P(t, 65.4 + i * 0.1, 66.3 + i * 0.1); o.arrow.style.transformOrigin = "50% 100%"; o.arrow.style.transform = `scaleY(${g})`;
+  });
+  R.s4r.forEach((o, i) => {
+    kf(o.col, t, [[64.7 + i * 0.06, { o: 0, y: 10 }], [65.2 + i * 0.06, { o: 1, y: 0 }], [69.6, { o: 1, y: 0 }], [70.1, { o: 0, y: 10 }]]);
+    const g = P(t, 66.2 + i * 0.1, 67.1 + i * 0.1); o.arrow.style.transformOrigin = "50% 0%"; o.arrow.style.transform = `scaleY(${g})`;
+  });
+  R.s4nodes.forEach((e, i) => kf(e, t, [[70.1 + i * 0.25, { o: 0, y: 20 }], [70.6 + i * 0.25, { o: 1, y: 0 }]]));
+  kf(R.s4loopsvg, t, [[70.8, { o: 0 }], [71.5, { o: 1 }]]);
+  kf(R.s4back, t, [[71.4, { o: 0 }], [71.9, { o: 1 }]]);
+  kf(R.s4iter, t, [[70.2, { o: 0 }], [70.7, { o: 1 }]]);
+  kf(R.s4note, t, [[72.2, { o: 0 }], [72.7, { o: 1 }]]);
+  // cycle through the loop four times, one per iteration
+  const k = clamp(Math.floor((t - 71.6) / 1.1), -1, 3);
+  const phase = ((t - 71.6) / 1.1) % 1;
+  R.s4its.forEach((e, i) => {
+    const on = i === k, done = i < k;
+    e.style.background = on ? "linear-gradient(135deg,#f7913d,#ec4f6b 55%,#7b4fe0)" : done ? "#fff4ec" : "#fff";
+    e.style.color = on ? "#fff" : done ? "#d9480f" : "#857b73";
+    e.style.borderColor = on ? "transparent" : done ? "#f8c9ad" : "#efe4da";
+  });
+  R.s4nodes.forEach((e, i) => {
+    const active = k >= 0 && t < 76 && Math.floor(phase * 4) === i;
+    e.style.boxShadow = active ? "0 0 0 6px rgba(242,107,58,.30), 0 18px 40px -26px rgba(120,60,20,.35)" : "0 18px 40px -26px rgba(120,60,20,.35)";
+  });
+}
+
+function s5(t) {
+  kf($("#s5chart"), t, [[76.2, { o: 0, y: 20 }], [76.8, { o: 1, y: 0 }]]);
+  R.s5dots.forEach(({ g, v, X }, i) => {
+    const f = P(t, 77.0 + (6 - i) * 0.15, 78.4 + (6 - i) * 0.15);
+    const xv = X(42.76) + (X(v) - X(42.76)) * f;
+    const [line, circ, text] = g.children;
+    line.setAttribute("x2", xv); circ.setAttribute("cx", xv); text.setAttribute("x", xv + 24);
+    text.textContent = (42.76 + (v - 42.76) * f).toFixed(2);
+    g.style.opacity = P(t, 76.8 + (6 - i) * 0.15, 77.2 + (6 - i) * 0.15);
+  });
+  R.s5stats.forEach((e, i) => kf(e, t, [[79.0 + i * 1.3, { o: 0, x: 30 }], [79.6 + i * 1.3, { o: 1, x: 0 }]]));
+}
+
+function s6(t) {
+  R.s6links.forEach((e, i) => kf(e, t, [[89.8 + i * 0.25, { o: 0, y: 16 }], [90.4 + i * 0.25, { o: 1, y: 0 }]]));
+}
+
+/* ================================================================ boot */
+window.DURATION = DURATION;
+window.ready = (async () => {
+  await document.fonts.load('30px "JetBrains Mono"'); await document.fonts.load('600 30px "Fraunces"'); await document.fonts.load('30px "DM Sans"');
+  await document.fonts.ready;
+  build();
+  await document.fonts.ready;
+  layout();
+  render(0);
+  return true;
+})();
+window.renderAt = (t) => render(t);
+
+const q = new URLSearchParams(location.search);
+window.ready.then(() => {
+  if (q.has("t")) render(+q.get("t"));
+  if (q.has("play")) { const t0 = performance.now() - (+q.get("t") || 0) * 1000; const loop = () => { const t = ((performance.now() - t0) / 1000) % DURATION; render(t); requestAnimationFrame(loop); }; loop(); }
+});
+</script>
+</body>
+</html>
