@@ -8,33 +8,33 @@
   html, body { margin: 0; background: transparent; }
   #banner {
     width: 1600px; height: 520px; box-sizing: border-box; position: relative; overflow: hidden; border-radius: 30px;
-    font-family: "DM Sans", sans-serif; color: #1f1a17; -webkit-font-smoothing: antialiased;
+    font-family: "DM Sans", sans-serif; color: #0f1e33; -webkit-font-smoothing: antialiased;
     background:
-      radial-gradient(760px 460px at 0% 0%, rgba(247,145,61,.26), transparent 62%),
-      radial-gradient(700px 520px at 100% 10%, rgba(123,79,224,.18), transparent 60%),
-      radial-gradient(900px 500px at 60% 120%, rgba(236,79,107,.14), transparent 60%),
-      #fffaf5;
-    border: 2px solid #f1e3d7;
+      radial-gradient(760px 460px at 0% 0%, rgba(14,165,164,.24), transparent 62%),
+      radial-gradient(700px 520px at 100% 10%, rgba(37,99,235,.17), transparent 60%),
+      radial-gradient(900px 500px at 60% 120%, rgba(8,145,178,.12), transparent 60%),
+      #f7fafc;
+    border: 2px solid #dde6ee;
     display: grid; grid-template-columns: 720px 1fr; align-items: center; padding: 0 64px; gap: 40px;
   }
-  .pill { display: inline-block; font-size: 19px; font-weight: 700; letter-spacing: .06em; color: #d9480f; background: #fff; border: 1.5px solid #f6d3c1; padding: 7px 18px; border-radius: 999px; }
+  .pill { display: inline-block; font-size: 19px; font-weight: 700; letter-spacing: .06em; color: #0f766e; background: #fff; border: 1.5px solid #c9e9e6; padding: 7px 18px; border-radius: 999px; }
   .wm { font-family: Fraunces, serif; font-weight: 700; font-size: 150px; line-height: .95; letter-spacing: -.04em; margin: 18px 0 4px;
-        background: linear-gradient(100deg,#f7913d 0%,#ec4f6b 48%,#7b4fe0 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .sub { font-size: 18px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: #857b73; }
-  .sub b { color: #d9480f; }
+        background: linear-gradient(100deg,#0ea5a4 0%,#0891b2 45%,#2563eb 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .sub { font-size: 18px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: #66768c; }
+  .sub b { color: #0f766e; }
   .title { font-family: Fraunces, serif; font-weight: 600; font-size: 33px; line-height: 1.2; margin-top: 18px; max-width: 640px; text-wrap: balance; }
-  .card { background: rgba(255,255,255,.88); border: 1.5px solid #efe4da; border-radius: 22px; padding: 22px 24px 18px; box-shadow: 0 24px 50px -30px rgba(120,60,20,.4); position: relative; overflow: hidden; }
-  .card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 5px; background: linear-gradient(100deg,#f7913d,#ec4f6b 48%,#7b4fe0); }
-  .lbl { font-size: 14px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #857b73; }
+  .card { background: rgba(255,255,255,.88); border: 1.5px solid #e2e8f0; border-radius: 22px; padding: 22px 24px 18px; box-shadow: 0 24px 50px -30px rgba(15,30,51,.28); position: relative; overflow: hidden; }
+  .card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 5px; background: linear-gradient(100deg,#0ea5a4,#0891b2 45%,#2563eb); }
+  .lbl { font-size: 14px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #66768c; }
   .q { font-size: 17px; font-weight: 600; margin: 4px 0 16px; }
   .strip { display: flex; gap: 8px; align-items: flex-end; }
   .col { display: flex; flex-direction: column; align-items: center; gap: 7px; }
   .bar { width: 30px; border-radius: 6px 6px 2px 2px; position: relative; }
-  .bar em { position: absolute; top: -20px; left: 50%; transform: translateX(-50%); font: 600 12px "JetBrains Mono"; color: #4f4640; font-style: normal; }
+  .bar em { position: absolute; top: -20px; left: 50%; transform: translateX(-50%); font: 600 12px "JetBrains Mono"; color: #3b4a5e; font-style: normal; }
   .chip { font-family: "JetBrains Mono"; font-size: 15.5px; padding: 6px 9px; border-radius: 9px; border: 1.5px solid; white-space: pre; }
   .chip .sp { opacity: .38; }
-  .foot { display: flex; justify-content: space-between; margin-top: 12px; font-size: 13.5px; color: #857b73; }
-  .ramp { display: inline-block; width: 90px; height: 8px; border-radius: 4px; vertical-align: middle; margin: 0 6px; background: linear-gradient(90deg,#fff1e7,#fdba8c 40%,#f26b3a 75%,#c2410c); border: 1px solid #efe4da; }
+  .foot { display: flex; justify-content: space-between; margin-top: 12px; font-size: 13.5px; color: #66768c; }
+  .ramp { display: inline-block; width: 90px; height: 8px; border-radius: 4px; vertical-align: middle; margin: 0 6px; background: linear-gradient(90deg,#e0f7f6,#5fd4cf 40%,#0e7490 75%,#0b3b60); border: 1px solid #e2e8f0; }
 </style>
 </head>
 <body>
@@ -55,14 +55,14 @@
 <script>
   const clamp = (x, a, b) => Math.min(Math.max(x, a), b), D = (x) => Math.exp(clamp(x, -0.5, 1.5));
   const WMIN = D(-0.5), WMAX = D(1.5);
-  const RAMP = [[255,241,231],[253,186,140],[242,107,58],[194,65,12]], ST = [0,.4,.75,1];
+  const RAMP = [[224,247,246],[95,212,207],[14,116,144],[11,59,96]], ST = [0,.4,.75,1];
   function heat(w) { const s = clamp((Math.log(w) - Math.log(WMIN)) / (Math.log(WMAX) - Math.log(WMIN)), 0, 1); let i = 0; while (i < 2 && s > ST[i+1]) i++; const f = (s - ST[i]) / (ST[i+1] - ST[i]); return { c: RAMP[i].map((v, j) => Math.round(v + (RAMP[i+1][j] - v) * f)), s }; }
   const T = ["Taylor","ĠSwift","Ġis","Ġa","Ġsinger","Ġnot","Ġan","ĠAI","Ġalgorithm"];
   const A = [-2.1,-0.3,-0.6,-0.7,-1.2,-2.4,-1.0,-1.6,-1.5], B = [-3.0,-1.3,-0.5,-0.8,-2.6,-1.9,-1.1,-3.2,-3.0];
   document.getElementById("strip").innerHTML = T.map((t, i) => {
     const w = D(A[i] - B[i]), h = heat(w), bg = `rgb(${h.c})`;
-    return `<div class="col"><div class="bar" style="height:${w / WMAX * 120 + 8}px;background:${h.s < .05 ? "#fde1cf" : bg}"><em>${w.toFixed(2)}</em></div>` +
-      `<span class="chip" style="background:${bg};color:${h.s > .62 ? "#fff" : "#1f1a17"};border-color:${h.s > .62 ? "transparent" : "rgba(194,65,12,.25)"}">${t.replace(/^Ġ/, '<span class="sp">Ġ</span>')}</span></div>`;
+    return `<div class="col"><div class="bar" style="height:${w / WMAX * 120 + 8}px;background:${h.s < .05 ? "#c6ecea" : bg}"><em>${w.toFixed(2)}</em></div>` +
+      `<span class="chip" style="background:${bg};color:${h.s > .6 ? "#fff" : "#0f1e33"};border-color:${h.s > .6 ? "transparent" : "rgba(14,116,144,.25)"}">${t.replace(/^Ġ/, '<span class="sp">Ġ</span>')}</span></div>`;
   }).join("");
 </script>
 </body>

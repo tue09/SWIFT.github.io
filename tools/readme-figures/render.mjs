@@ -49,10 +49,7 @@ async function shoot(page, selector, name, pad = 14) {
   await new Promise((r) => setTimeout(r, 900));
   await shoot(page, "#fig-overview", "overview.png");
   await shoot(page, "#explorer", "tokenizer_mapping.png");
-  await shoot(page, "#strip-card", "token_strip.png");
-  await shoot(page, ".chart-card:has(#ch-avg)", "results_avg.png");
-  await shoot(page, ".chart-card:has(#ch-mt)", "results_mtbench.png");
-  await shoot(page, ".chart-card:has(#ch-abl)", "results_ablation.png");
-  await shoot(page, ".chart-card:has(#ch-cost)", "results_cost.png");
+  // Result figures are NOT redrawn: the README uses the paper's own figures
+  // (static/images/paper_fig*.png, cropped from the PDF) and the paper's tables.
 }
 await browser.close();

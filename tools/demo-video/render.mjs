@@ -5,6 +5,8 @@
 //   node render.mjs --stills 3,25,50   -> stills/frame_<t>.png only
 //
 // Options: --fps 30  --out path.mp4  --chrome "/path/to/chrome"  --from 0 --to 95
+//          --page path/to/demo.html   (default: demo.html next to this script)
+//          --audio soundtrack.wav   (mux + loudness-normalize to -17 LUFS; make it with make_audio.py)
 import puppeteer from "puppeteer-core";
 import { spawn } from "node:child_process";
 import { mkdirSync } from "node:fs";
@@ -22,15 +24,16 @@ const browser = await puppeteer.launch({ executablePath: chrome, headless: "new"
 const page = await browser.newPage();
 await page.setViewport({ width: 1920, height: 1080, deviceScaleFactor: 1 });
 page.on("pageerror", (e) => console.error("page error:", e.message));
-await page.goto(pathToFileURL(resolve(here, "demo.html")).href, { waitUntil: "networkidle0", timeout: 90000 });
+await page.goto(pathToFileURL(args.page ? resolve(String(args.page)) : resolve(here, "demo.html")).href, { waitUntil: "networkidle0", timeout: 90000 });
 await page.evaluate(() => window.ready);
 const duration = await page.evaluate(() => window.DURATION);
 
 if (args.stills) {
-  mkdirSync(resolve(here, "stills"), { recursive: true });
+  const stillsDir = args.stills_dir ? resolve(String(args.stills_dir)) : resolve(here, "stills");
+  mkdirSync(stillsDir, { recursive: true });
   for (const t of String(args.stills).split(",").map(Number)) {
     await page.evaluate((t) => window.renderAt(t), t);
-    await page.screenshot({ path: resolve(here, `stills/frame_${t}.png`) });
+    await page.screenshot({ path: resolve(stillsDir, `frame_${t}.png`) });
     console.log("still", t);
   }
   await browser.close();
@@ -40,8 +43,9 @@ if (args.stills) {
 const from = +(args.from || 0), to = +(args.to || duration);
 const frames = Math.round((to - from) * fps);
 mkdirSync(dirname(out), { recursive: true });
+const videoOnly = args.audio ? out.replace(/\.mp4$/, ".noaudio.mp4") : out;
 const ff = spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", String(fps), "-c:v", "png", "-i", "-",
-  "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "slow", "-crf", "20", "-tune", "animation", "-movflags", "+faststart", out], { stdio: ["pipe", "inherit", "inherit"] });
+  "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "slow", "-crf", "20", "-tune", "animation", "-movflags", "+faststart", videoOnly], { stdio: ["pipe", "inherit", "inherit"] });
 const t0 = Date.now();
 for (let f = 0; f < frames; f++) {
   const t = from + f / fps;
@@ -53,4 +57,10 @@ for (let f = 0; f < frames; f++) {
 ff.stdin.end();
 await new Promise((r) => ff.on("close", r));
 await browser.close();
+if (args.audio) {
+  const mux = spawn("ffmpeg", ["-y", "-loglevel", "error", "-i", videoOnly, "-i", resolve(String(args.audio)), "-map", "0:v", "-map", "1:a", "-c:v", "copy",
+    "-af", "loudnorm=I=-17:TP=-1.5:LRA=11", "-ar", "48000", "-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart", out], { stdio: "inherit" });
+  await new Promise((r) => mux.on("close", r));
+  (await import("node:fs")).unlinkSync(videoOnly);
+}
 console.log("wrote", out);

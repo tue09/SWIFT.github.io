@@ -2,3 +2,4 @@
 node_modules/
 tools/demo-video/stills/
 tools/readme-figures/out/
+tools/demo-video/*.wav

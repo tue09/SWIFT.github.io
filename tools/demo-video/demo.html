@@ -14,9 +14,9 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <style>
   :root {
-    --ink:#1f1a17; --ink2:#4f4640; --ink3:#857b73; --line:#efe4da; --paper:#fffaf5; --paper2:#fff3ea;
-    --orange:#f26b3a; --odeep:#d9480f; --coral:#ec4f6b; --violet:#7b4fe0;
-    --grad:linear-gradient(100deg,#f7913d 0%,#ec4f6b 48%,#7b4fe0 100%);
+    --ink:#0f1e33; --ink2:#3b4a5e; --ink3:#66768c; --line:#e2e8f0; --paper:#f7fafc; --paper2:#edf5f8;
+    --orange:#0d9488; --odeep:#0f766e; --coral:#0891b2; --violet:#4f46e5;
+    --grad:linear-gradient(100deg,#0ea5a4 0%,#0891b2 45%,#2563eb 100%); --grads:linear-gradient(100deg,#0f766e 0%,#0e7490 45%,#1d4ed8 100%);
     --teacher:#e5484d; --tbg:#fdeced; --shared:#12a594; --sbg:#e2f5f1; --student:#2f6fe4; --stbg:#e9f0fd;
   }
   html, body { margin:0; width:1920px; height:1080px; overflow:hidden; background:var(--paper); }
@@ -24,9 +24,9 @@
     position:relative; width:1920px; height:1080px; overflow:hidden; color:var(--ink);
     font-family:"DM Sans", system-ui, sans-serif; -webkit-font-smoothing:antialiased;
     background:
-      radial-gradient(1100px 620px at 4% -8%, rgba(247,145,61,.20), transparent 60%),
-      radial-gradient(900px 640px at 100% 0%, rgba(123,79,224,.13), transparent 62%),
-      radial-gradient(1200px 700px at 50% 120%, rgba(236,79,107,.10), transparent 60%),
+      radial-gradient(1100px 620px at 4% -8%, rgba(14,165,164,.18), transparent 60%),
+      radial-gradient(900px 640px at 100% 0%, rgba(37,99,235,.13), transparent 62%),
+      radial-gradient(1200px 700px at 50% 120%, rgba(8,145,178,.08), transparent 60%),
       var(--paper);
   }
   .abs { position:absolute; }
@@ -39,18 +39,18 @@
   #venue { left:252px; top:62px; font-size:19px; font-weight:600; letter-spacing:.06em; color:var(--odeep); }
   #chapters { right:72px; top:50px; display:flex; gap:10px; }
   #chapters span { font-size:19px; font-weight:600; color:var(--ink3); padding:9px 18px; border-radius:999px; background:rgba(255,255,255,.7); border:1.5px solid var(--line); }
-  #chapters span.on { color:#fff; background:var(--grad); border-color:transparent; }
+  #chapters span.on { color:#fff; background:var(--grads); border-color:transparent; }
   #illus { left:72px; bottom:196px; font-size:17px; color:var(--ink3); background:rgba(255,255,255,.85); border:1.5px solid var(--line); padding:6px 14px; border-radius:999px; }
   .cap {
     left:50%; bottom:58px; width:1540px; margin-left:-770px; text-align:center; font-size:37px; line-height:1.35; font-weight:500;
     background:rgba(255,255,255,.92); border:1.5px solid var(--line); border-radius:22px; padding:22px 38px; box-sizing:border-box;
-    box-shadow:0 18px 40px -26px rgba(120,60,20,.35); text-wrap:balance;
+    box-shadow:0 18px 40px -26px rgba(15,30,51,.22); text-wrap:balance;
   }
   .cap b { font-weight:700; }
   .cap .t { color:var(--teacher); font-weight:700; } .cap .s { color:var(--student); font-weight:700; } .cap .c { color:var(--shared); font-weight:700; }
 
   /* tokens */
-  .chip { font-family:"JetBrains Mono", monospace; font-size:30px; padding:9px 17px; border-radius:14px; border:2.5px solid #e4d6c9; background:#fff; white-space:pre; line-height:1.25; display:inline-block; }
+  .chip { font-family:"JetBrains Mono", monospace; font-size:30px; padding:9px 17px; border-radius:14px; border:2.5px solid #d3dde8; background:#fff; white-space:pre; line-height:1.25; display:inline-block; }
   .chip .sp { opacity:.35; }
   .chip.t { border-color:#f0a2a5; background:var(--tbg); }
   .chip.c { border-color:#8fd6c8; background:var(--sbg); font-family:"DM Sans"; font-weight:600; font-size:31px; }
@@ -68,13 +68,13 @@
   #s0 .auth { left:0; width:1920px; top:640px; text-align:center; font-size:27px; color:var(--ink2); }
   #s0 .aff { left:0; width:1920px; top:684px; text-align:center; font-size:22px; color:var(--ink3); }
   #s0 .pill { left:50%; top:96px; transform:translateX(-50%); }
-  .venue-pill { font-size:22px; font-weight:700; letter-spacing:.06em; color:var(--odeep); background:#fff; border:1.5px solid #f6d3c1; padding:9px 22px; border-radius:999px; }
+  .venue-pill { font-size:22px; font-weight:700; letter-spacing:.06em; color:var(--odeep); background:#fff; border:1.5px solid #c9e9e6; padding:9px 22px; border-radius:999px; }
   #s0 .strip { left:0; width:1920px; top:770px; display:flex; justify-content:center; gap:12px; align-items:flex-end; }
   .tcol { display:flex; flex-direction:column; align-items:center; gap:10px; }
-  .wbar { width:44px; border-radius:7px 7px 3px 3px; background:#d7cfc7; }
+  .wbar { width:44px; border-radius:7px 7px 3px 3px; background:#cbd5e1; }
 
   /* scene 1 */
-  .card { background:#fff; border:2px solid var(--line); border-radius:20px; box-shadow:0 18px 40px -26px rgba(120,60,20,.35); }
+  .card { background:#fff; border:2px solid var(--line); border-radius:20px; box-shadow:0 18px 40px -26px rgba(15,30,51,.22); }
   #s1 .prompt { left:150px; top:170px; padding:18px 26px; }
   #s1 .prompt small { display:block; font-size:18px; font-weight:700; letter-spacing:.08em; color:var(--ink3); text-transform:uppercase; }
   #s1 .prompt span { font-size:36px; font-weight:500; }
@@ -97,8 +97,8 @@
   .node small { display:block; font-size:20px; font-weight:500; color:var(--ink2); margin-top:4px; }
   .node.st { border-color:#a7c1f5; background:var(--stbg); }
   .node.te { border-color:#f0a2a5; background:var(--tbg); }
-  .node.lo { border-color:#f8c9ad; background:#fff4ec; }
-  .node.ge { border-color:#d6c9f7; background:#f5f1ff; }
+  .node.lo { border-color:#a7dcd5; background:#ecf8f6; }
+  .node.ge { border-color:#c7cbf8; background:#eef0fe; }
 
   /* scene 5 */
   .stat { padding:24px 30px; width:700px; box-sizing:border-box; }
@@ -114,9 +114,9 @@
     <defs>
       <marker id="ah-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e5484d"/></marker>
       <marker id="ah-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2f6fe4"/></marker>
-      <marker id="ah-k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#857b73"/></marker>
-      <marker id="ah-o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f26b3a"/></marker>
-      <marker id="ah-v" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7b4fe0"/></marker>
+      <marker id="ah-k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#66768c"/></marker>
+      <marker id="ah-o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0d9488"/></marker>
+      <marker id="ah-v" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4f46e5"/></marker>
     </defs>
   </svg>
 
@@ -138,9 +138,9 @@
   <!-- ===== scene 1: self-play recap ===== -->
   <div id="s1" class="scene">
     <div class="abs card prompt" id="s1prompt"><small>Prompt <span class="lc">x</span></small><span>Who is Taylor Swift?</span></div>
-    <div class="abs" id="s1ylbl" style="left:150px;top:318px"><span class="tag" style="background:#fff1e8;color:var(--odeep)"><span class="lc">y</span> · human-written answer</span></div>
+    <div class="abs" id="s1ylbl" style="left:150px;top:318px"><span class="tag" style="background:#e6f6f4;color:var(--odeep)"><span class="lc">y</span> · human-written answer</span></div>
     <div class="abs row" id="s1y" style="left:150px;top:372px"></div>
-    <div class="abs" id="s1rlbl" style="left:150px;top:588px"><span class="tag" style="background:#f2edff;color:var(--violet)"><span class="lc">y′</span> · the model's own answer</span></div>
+    <div class="abs" id="s1rlbl" style="left:150px;top:588px"><span class="tag" style="background:#eef0fe;color:var(--violet)"><span class="lc">y′</span> · the model's own answer</span></div>
     <div class="abs row" id="s1r" style="left:150px;top:642px"></div>
     <div class="abs push" id="s1up" style="left:1475px;top:376px;color:var(--odeep)">↑ raise likelihood<small id="s1upx">…of every token, even odd ones</small></div>
     <div class="abs push" id="s1dn" style="left:1475px;top:646px;color:var(--violet)">↓ lower likelihood<small id="s1dnx">…of every token, even correct ones</small></div>
@@ -174,7 +174,7 @@
 
   <!-- ===== scene 5: results ===== -->
   <div id="s5" class="scene">
-    <div class="abs card" id="s5chart" style="left:120px;top:150px;width:920px;height:720px;box-sizing:border-box;padding:28px 34px"></div>
+    <div class="abs card" id="s5chart" style="left:120px;top:146px;width:920px;height:724px;box-sizing:border-box;padding:24px 34px"></div>
     <div class="abs" id="s5stats" style="left:1090px;top:150px;display:flex;flex-direction:column;gap:22px"></div>
   </div>
 
@@ -236,7 +236,7 @@ const tok = (t) => t.replace(/^Ġ/, '<span class="sp">Ġ</span>');
 const K = 1, MU = 1, LO = -0.5, HI = 1.5;
 const D = (x) => K * Math.exp(MU * clamp(x, LO, HI));
 const W_MIN = D(LO), W_MAX = D(HI);
-const RAMP = [[255,241,231],[253,186,140],[242,107,58],[194,65,12]], STOPS = [0, .4, .75, 1];
+const RAMP = [[224,247,246],[95,212,207],[14,116,144],[11,59,96]], STOPS = [0, .4, .75, 1];
 function heat(w) {
   const s = clamp((Math.log(w) - Math.log(W_MIN)) / (Math.log(W_MAX) - Math.log(W_MIN)));
   let i = 0; while (i < STOPS.length - 2 && s > STOPS[i + 1]) i++;
@@ -245,12 +245,12 @@ function heat(w) {
 }
 const mix = (a, b, f) => a.map((v, i) => Math.round(v + (b[i] - v) * f));
 const rgb = (c) => `rgb(${c.join(",")})`;
-function paintHeat(chip, w, f, base = [255, 255, 255], baseBorder = "#e4d6c9") {
+function paintHeat(chip, w, f, base = [255, 255, 255], baseBorder = "#d3dde8") {
   const h = heat(w);
   chip.style.background = rgb(mix(base, h.rgb.map(Math.round), f));
   const dark = h.s > 0.62 && f > 0.5;
-  chip.style.color = dark ? "#fff" : "#1f1a17";
-  chip.style.borderColor = f > 0.5 ? (h.s > 0.62 ? "transparent" : `rgba(194,65,12,${0.2 + h.s * 0.3})`) : baseBorder;
+  chip.style.color = dark ? "#fff" : "#0f1e33";
+  chip.style.borderColor = f > 0.5 ? (h.s > 0.62 ? "transparent" : `rgba(14,116,144,${0.2 + h.s * 0.3})`) : baseBorder;
 }
 const fmt = (v, d = 2) => (v < 0 ? "−" : "") + Math.abs(v).toFixed(d);
 const fmtS = (v, d = 1) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(d);
@@ -329,19 +329,19 @@ function build() {
 
   // scene 4: push rows
   const p4 = $("#s4push");
-  R.s4ylbl = make("div", "abs", `<span class="tag" style="background:#fff1e8;color:var(--odeep)"><span class="lc">y</span> · raise likelihood, weighted by <span class="lc">ω</span></span>`, p4);
-  R.s4rlbl = make("div", "abs", `<span class="tag" style="background:#f2edff;color:var(--violet)"><span class="lc">y′</span> · lower likelihood, weighted by <span class="lc">ω′</span></span>`, p4);
+  R.s4ylbl = make("div", "abs", `<span class="tag" style="background:#e6f6f4;color:var(--odeep)"><span class="lc">y</span> · raise likelihood, weighted by <span class="lc">ω</span></span>`, p4);
+  R.s4rlbl = make("div", "abs", `<span class="tag" style="background:#eef0fe;color:var(--violet)"><span class="lc">y′</span> · lower likelihood, weighted by <span class="lc">ω′</span></span>`, p4);
   R.s4ylbl.style.left = "150px"; R.s4ylbl.style.top = "220px"; R.s4rlbl.style.left = "150px"; R.s4rlbl.style.top = "552px";
   const yrow = make("div", "abs row", "", p4); yrow.style.left = "150px"; yrow.style.top = "276px"; yrow.style.height = "236px"; yrow.style.gap = "18px";
   const rrow = make("div", "abs row", "", p4); rrow.style.left = "150px"; rrow.style.top = "604px"; rrow.style.gap = "18px";
   const mkPush = (host, toks, ws, up) => toks.map((t, i) => {
     const col = make("div", "tcol", "", host); col.style.gap = "8px";
     const len = 30 + ws[i] * 30;
-    const svg = `<svg width="40" height="${len + 6}" style="overflow:visible"><line x1="20" x2="20" y1="${up ? len : 4}" y2="${up ? 6 : len}" stroke="${up ? "#f26b3a" : "#7b4fe0"}" stroke-width="${3 + ws[i] * 1.6}" stroke-linecap="round" marker-end="url(#ah-${up ? "o" : "v"})"/></svg>`;
+    const svg = `<svg width="40" height="${len + 6}" style="overflow:visible"><line x1="20" x2="20" y1="${up ? len : 4}" y2="${up ? 6 : len}" stroke="${up ? "#0d9488" : "#4f46e5"}" stroke-width="${3 + ws[i] * 1.6}" stroke-linecap="round" marker-end="url(#ah-${up ? "o" : "v"})"/></svg>`;
     const arrow = make("div", "", svg, null);
     const chip = make("span", "chip", tok(t), null);
     if (up) { col.appendChild(arrow); col.appendChild(chip); } else { col.style.justifyContent = "flex-start"; col.appendChild(chip); col.appendChild(arrow); }
-    const h = heat(ws[i]); chip.style.background = rgb(h.rgb.map(Math.round)); chip.style.color = h.s > .62 ? "#fff" : "#1f1a17"; chip.style.borderColor = h.s > .62 ? "transparent" : `rgba(194,65,12,${.2 + h.s * .3})`;
+    const h = heat(ws[i]); chip.style.background = rgb(h.rgb.map(Math.round)); chip.style.color = h.s > .62 ? "#fff" : "#0f1e33"; chip.style.borderColor = h.s > .62 ? "transparent" : `rgba(14,116,144,${.2 + h.s * .3})`;
     return { col, arrow, chip };
   });
   R.s4y = mkPush(yrow, WT, WW, true);
@@ -358,8 +358,8 @@ function build() {
   ];
   R.s4nodes = nodes.map(([c, h, s], i) => { const e = make("div", `abs card node ${c}`, `<div>${h}</div><small>${s}</small>`, l4); e.style.left = (150 + i * 430) + "px"; e.style.top = "420px"; return e; });
   const loopSvg = make("div", "abs", `<svg width="1920" height="1080" style="overflow:visible">
-    ${[0,1,2].map((i) => `<line x1="${150 + i * 430 + 306}" y1="486" x2="${150 + (i + 1) * 430 - 8}" y2="486" stroke="#857b73" stroke-width="3" marker-end="url(#ah-k)"/>`).join("")}
-    <path id="looppath" d="M ${150 + 3 * 430 + 150} 556 C ${150 + 3 * 430 + 150} 720, 300 720, 300 562" fill="none" stroke="#ec4f6b" stroke-width="3.5" stroke-dasharray="10 8" marker-end="url(#ah-o)"/>
+    ${[0,1,2].map((i) => `<line x1="${150 + i * 430 + 306}" y1="486" x2="${150 + (i + 1) * 430 - 8}" y2="486" stroke="#66768c" stroke-width="3" marker-end="url(#ah-k)"/>`).join("")}
+    <path id="looppath" d="M ${150 + 3 * 430 + 150} 556 C ${150 + 3 * 430 + 150} 720, 300 720, 300 562" fill="none" stroke="#0891b2" stroke-width="3.5" stroke-dasharray="10 8" marker-end="url(#ah-o)"/>
   </svg>`, l4);
   loopSvg.style.left = "0"; loopSvg.style.top = "0";
   R.s4loopsvg = loopSvg;
@@ -369,27 +369,17 @@ function build() {
   R.s4its = Array.from(R.s4iter.querySelectorAll(".it"));
   R.s4note = make("div", "abs", `<span style="font-size:25px;color:var(--ink2)">The teacher only <b>scores</b> tokens offline. It never generates text and is never matched logit-by-logit.</span>`, l4); R.s4note.style.left = "150px"; R.s4note.style.top = "800px";
 
-  // scene 5: chart
+  // scene 5: the paper's own result figures
   const ch = $("#s5chart");
-  const methods = [["SWIFT", 47.46, true], ["TIS-DPO", 45.80], ["IPO", 45.66], ["SPIN", 43.20], ["DPO", 43.17], ["TDPO", 43.15], ["SFT", 42.76]];
-  ch.innerHTML = `<div style="font-size:30px;font-weight:700">Average over 6 Open LLM Leaderboard tasks</div><div style="font-size:22px;color:var(--ink3);margin-top:4px">Qwen1.5-1.8B student · DPO-family baselines use 62k GPT-4-labeled preference pairs</div>`;
-  const W5 = 850, x0 = 170, x1 = 760, lo = 42, hi = 48;
-  const X = (v) => x0 + (v - lo) / (hi - lo) * (x1 - x0);
-  let svg5 = `<svg width="${W5}" height="560" style="margin-top:22px;overflow:visible">`;
-  for (let v = 42; v <= 48; v++) svg5 += `<line x1="${X(v)}" x2="${X(v)}" y1="10" y2="510" stroke="#efe6dd" stroke-width="2"/><text x="${X(v)}" y="545" font-size="22" fill="#857b73" text-anchor="middle" font-family="DM Sans">${v}</text>`;
-  svg5 += `<line x1="${X(42.76)}" x2="${X(42.76)}" y1="0" y2="515" stroke="#857b73" stroke-dasharray="6 6" stroke-width="2"/>`;
-  methods.forEach(([n, v, ours], i) => {
-    const cy = 40 + i * 70;
-    svg5 += `<text x="${x0 - 22}" y="${cy}" font-size="26" font-weight="${ours ? 700 : 500}" fill="${ours ? "#1f1a17" : "#4f4640"}" text-anchor="end" dominant-baseline="middle" font-family="DM Sans">${n}</text>`;
-    svg5 += `<g class="dot" data-v="${v}" data-cy="${cy}" data-ours="${ours ? 1 : 0}"><line x1="${X(42.76)}" y1="${cy}" x2="${X(42.76)}" y2="${cy}" stroke="${ours ? "#f26b3a" : "#cdc4bb"}" stroke-width="4" stroke-linecap="round" opacity=".6"/><circle cx="${X(42.76)}" cy="${cy}" r="${ours ? 15 : 11}" fill="${ours ? "#f26b3a" : "#b3aaa1"}" stroke="#fff" stroke-width="3"/><text x="0" y="${cy}" font-size="25" font-weight="${ours ? 700 : 500}" fill="#1f1a17" dominant-baseline="middle" font-family="DM Sans">${v.toFixed(2)}</text></g>`;
-  });
-  svg5 += `<text x="${X(42.76) + 8}" y="0" font-size="19" fill="#857b73" font-family="DM Sans">SFT start</text></svg>`;
-  ch.insertAdjacentHTML("beforeend", svg5);
-  R.s5dots = Array.from(ch.querySelectorAll(".dot")).map((g) => ({ g, v: +g.dataset.v, X }));
+  ch.innerHTML = `
+    <div id="s5l2" style="font-size:24px;font-weight:700">SPIN vs. SWIFT across self-play iterations <span style="color:var(--ink3);font-weight:500">· paper Fig. 2</span></div>
+    <img id="s5f2" src="../../static/images/paper_fig2_iterations.png" style="display:block;width:100%;margin-top:8px;transform-origin:50% 0">
+    <div id="s5l1" style="font-size:24px;font-weight:700;margin-top:18px">MT-Bench, GPT-4 as judge <span style="color:var(--ink3);font-weight:500">· paper Fig. 1(a)</span></div>
+    <img id="s5f1" src="../../static/images/paper_fig1a_mtbench.png" style="display:block;width:62%;margin:8px auto 0;transform-origin:50% 0">`;
   const stats = [
-    ["+19.5", "GSM8k points over SPIN", "37.93 vs. 18.42 with the same SFT data"],
-    ["29.20", "ROUGE-L as a distillation method", "Qwen2.5-7B → GPT2-1.5B, best of SFT, ULD, MinED, DSKD"],
-    ["≈5×", "faster token weighting than TIS-DPO", "3.07 h vs. 15.25 h per iteration, no extra models"],
+    ["47.46", "Open LLM Leaderboard average", "vs. 43.20 SPIN · 45.80 TIS-DPO (paper Table 1)"],
+    ["29.20", "ROUGE-L as a distillation method", "best of SFT, ULD, MinED, DSKD (paper Table 2)"],
+    ["≈5×", "faster token weighting than TIS-DPO", "3.07 h vs. 15.25 h per iteration (paper Table 6)"],
   ];
   R.s5stats = stats.map(([n, w, x]) => make("div", "card stat", `<div class="n grad-text">${n}</div><div class="w">${w}</div><div class="x">${x}</div>`, $("#s5stats")));
 
@@ -481,7 +471,7 @@ function s0(t) {
   R.s0.forEach((o, i) => {
     const w = 1 + (WW[i] - 1) * f;
     o.bar.style.height = (w / W_MAX) * 90 + 10 + "px";
-    o.bar.style.background = f > 0 ? rgb(mix([215, 207, 199], heat(WW[i]).rgb.map(Math.round), f)) : "#d7cfc7";
+    o.bar.style.background = f > 0 ? rgb(mix([203, 213, 225], heat(WW[i]).rgb.map(Math.round), f)) : "#cbd5e1";
     paintHeat(o.chip, WW[i], f);
   });
 }
@@ -501,8 +491,8 @@ function s1(t) {
   $("#s1unif").style.top = "528px";
   // callouts: odd tokens in y, correct tokens in y'
   const fc = P(t, 14.6, 15.4);
-  [5, 6, 7, 8].forEach((i) => { R.s1y[i].chip.style.boxShadow = `0 0 0 ${fc * 5}px rgba(242,166,0,${0.45 * fc})`; R.s1y[i].chip.style.borderStyle = fc > .5 ? "dashed" : "solid"; R.s1y[i].chip.style.borderColor = fc > .5 ? "#e0a100" : "#e4d6c9"; });
-  [0, 1, 4, 5, 7].forEach((i) => { R.s1r[i].chip.style.boxShadow = `0 0 0 ${fc * 5}px rgba(18,165,148,${0.35 * fc})`; R.s1r[i].chip.style.borderColor = fc > .5 ? "#12a594" : "#e4d6c9"; });
+  [5, 6, 7, 8].forEach((i) => { R.s1y[i].chip.style.boxShadow = `0 0 0 ${fc * 5}px rgba(242,166,0,${0.45 * fc})`; R.s1y[i].chip.style.borderStyle = fc > .5 ? "dashed" : "solid"; R.s1y[i].chip.style.borderColor = fc > .5 ? "#e0a100" : "#d3dde8"; });
+  [0, 1, 4, 5, 7].forEach((i) => { R.s1r[i].chip.style.boxShadow = `0 0 0 ${fc * 5}px rgba(18,165,148,${0.35 * fc})`; R.s1r[i].chip.style.borderColor = fc > .5 ? "#12a594" : "#d3dde8"; });
   kf($("#s1upx"), t, [[14.8, { o: 0 }], [15.4, { o: 1 }]]);
   kf($("#s1dnx"), t, [[15.2, { o: 0 }], [15.8, { o: 1 }]]);
 }
@@ -524,11 +514,11 @@ function s2(t) {
     if (o.clip) kf(o.clip, t, [[27.6, { o: 0 }], [28.1, { o: 1 }]]);
     const fw = P(t, 28.3 + i * 0.16, 29.0 + i * 0.16);
     kf(o.nW, t, [[28.3 + i * 0.16, { o: 0, s: .7 }], [29.0 + i * 0.16, { o: 1, s: 1 }]]);
-    const h = heat(WW[i]); o.nW.style.background = rgb(h.rgb.map(Math.round)); o.nW.style.color = h.s > .62 ? "#fff" : "#1f1a17";
+    const h = heat(WW[i]); o.nW.style.background = rgb(h.rgb.map(Math.round)); o.nW.style.color = h.s > .62 ? "#fff" : "#0f1e33";
     paintHeat(o.chip, WW[i], fw);
     // highlight the three most important tokens at the end
     const hi = [4, 7, 8].includes(i) ? P(t, 31.4, 32.2) : 0;
-    o.chip.style.boxShadow = `0 0 0 ${hi * 6}px rgba(242,107,58,${0.3 * hi})`;
+    o.chip.style.boxShadow = `0 0 0 ${hi * 6}px rgba(14,165,164,${0.3 * hi})`;
   });
   kf($("#s2formula"), t, [[25.6, { o: 0, y: -14 }], [26.3, { o: 1, y: 0 }]]);
 }
@@ -564,8 +554,7 @@ function s3(t) {
   const appear = SW.map((_, i) => { const w = walk.find((x) => x[0] === i); return w ? w[1] + 0.9 : 58.8 + i * 0.12; });
   R.s3w.forEach((e, i) => {
     kf(e, t, [[appear[i], { o: 0, s: .6 }], [appear[i] + 0.5, { o: 1, s: 1 }]]);
-    const h = heat(SW[i]); e.style.background = rgb(h.rgb.map(Math.round)); e.style.color = h.s > .62 ? "#fff" : "#1f1a17";
-    paintHeat(R.s3s[i], SW[i], P(t, appear[i], appear[i] + 0.6), [233, 240, 253], "#a7c1f5");
+    const h = heat(SW[i]); e.style.background = rgb(h.rgb.map(Math.round)); e.style.color = h.s > .62 ? "#fff" : "#0f1e33";
   });
   // focus dimming
   const dimOn = t >= 49.0 && t < 58.6;
@@ -578,7 +567,7 @@ function s3(t) {
     const on = i < TEA.length ? TEA[i][1] === fc : (i - TEA.length) === focus;
     p.style.opacity = f > 0 ? (dimOn ? (on ? 1 : 0.12) : 0.85) : 0;
   });
-  if (focus >= 0) R.s3s[focus].style.boxShadow = "0 0 0 6px rgba(242,107,58,.35)";
+  if (focus >= 0) R.s3s[focus].style.boxShadow = "0 0 0 6px rgba(14,165,164,.35)";
   R.s3s.forEach((e, i) => { if (i !== focus && !(pulse > 0 && [0, 1, 9].includes(i))) e.style.boxShadow = "none"; });
   kf($("#s3case1"), t, [[59.4, { o: 0, y: -12 }], [60.0, { o: 1, y: 0 }]]);
   kf($("#s3note"), t, [[58.9, { o: 1 }], [59.3, { o: 0 }]]);
@@ -605,26 +594,22 @@ function s4(t) {
   const phase = ((t - 71.6) / 1.1) % 1;
   R.s4its.forEach((e, i) => {
     const on = i === k, done = i < k;
-    e.style.background = on ? "linear-gradient(135deg,#f7913d,#ec4f6b 55%,#7b4fe0)" : done ? "#fff4ec" : "#fff";
-    e.style.color = on ? "#fff" : done ? "#d9480f" : "#857b73";
-    e.style.borderColor = on ? "transparent" : done ? "#f8c9ad" : "#efe4da";
+    e.style.background = on ? "linear-gradient(135deg,#0f766e,#0e7490 55%,#1d4ed8)" : done ? "#ecf8f6" : "#fff";
+    e.style.color = on ? "#fff" : done ? "#0f766e" : "#66768c";
+    e.style.borderColor = on ? "transparent" : done ? "#a7dcd5" : "#e2e8f0";
   });
   R.s4nodes.forEach((e, i) => {
     const active = k >= 0 && t < 76 && Math.floor(phase * 4) === i;
-    e.style.boxShadow = active ? "0 0 0 6px rgba(242,107,58,.30), 0 18px 40px -26px rgba(120,60,20,.35)" : "0 18px 40px -26px rgba(120,60,20,.35)";
+    e.style.boxShadow = active ? "0 0 0 6px rgba(14,165,164,.30), 0 18px 40px -26px rgba(15,30,51,.22)" : "0 18px 40px -26px rgba(15,30,51,.22)";
   });
 }
 
 function s5(t) {
   kf($("#s5chart"), t, [[76.2, { o: 0, y: 20 }], [76.8, { o: 1, y: 0 }]]);
-  R.s5dots.forEach(({ g, v, X }, i) => {
-    const f = P(t, 77.0 + (6 - i) * 0.15, 78.4 + (6 - i) * 0.15);
-    const xv = X(42.76) + (X(v) - X(42.76)) * f;
-    const [line, circ, text] = g.children;
-    line.setAttribute("x2", xv); circ.setAttribute("cx", xv); text.setAttribute("x", xv + 24);
-    text.textContent = (42.76 + (v - 42.76) * f).toFixed(2);
-    g.style.opacity = P(t, 76.8 + (6 - i) * 0.15, 77.2 + (6 - i) * 0.15);
-  });
+  kf($("#s5l2"), t, [[76.6, { o: 0, y: 8 }], [77.1, { o: 1, y: 0 }]]);
+  kf($("#s5f2"), t, [[76.8, { o: 0, s: 0.96 }], [77.7, { o: 1, s: 1 }]]);
+  kf($("#s5l1"), t, [[77.6, { o: 0, y: 8 }], [78.1, { o: 1, y: 0 }]]);
+  kf($("#s5f1"), t, [[77.8, { o: 0, s: 0.96 }], [78.7, { o: 1, s: 1 }]]);
   R.s5stats.forEach((e, i) => kf(e, t, [[79.0 + i * 1.3, { o: 0, x: 30 }], [79.6 + i * 1.3, { o: 1, x: 0 }]]));
 }
 
