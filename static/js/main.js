@@ -64,49 +64,65 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
-    // visibility mask: faint behind the centred content column, fuller in the side margins
+    // visibility mask: softer behind the centred reading column, full strength in the margins
     const mask = (x) => {
-      if (W < 760) return 0.35;                           // phones: text spans the width, stay soft
+      if (W < 760) return 0.55;                           // phones: text spans the width, keep it soft
       const half = Math.min(560, W / 2 - 20), d = Math.abs(x - W / 2);
-      return 0.22 + 0.78 * smooth(half * 0.98, half * 1.24, d);   // only rises outside the column
+      return 0.5 + 0.5 * smooth(half * 0.55, half * 1.05, d);
     };
     const field = (x, y, t) =>
-      0.5 + 0.27 * Math.sin(x * 0.0105 + t * 0.32) * Math.cos(y * 0.0085 - t * 0.26)
-          + 0.23 * Math.sin((x + y) * 0.0058 + t * 0.19);
+      0.5 + 0.27 * Math.sin(x * 0.0105 + t * 0.42) * Math.cos(y * 0.0085 - t * 0.34)
+          + 0.23 * Math.sin((x + y) * 0.0058 + t * 0.25);
+    const col = (x, a) => {                                // teal → blue across the page
+      const f = clamp(x / W, 0, 1);
+      return `rgba(${Math.round(14 + 23 * f)},${Math.round(165 - 66 * f)},${Math.round(164 + 71 * f)},${a.toFixed(3)})`;
+    };
     function draw(now) {
-      const t = (now - t0) / 1000;
+      const t = (now - t0) / 1000, sy = window.scrollY * 0.12;
       ctx.clearRect(0, 0, W, H);
-      const py = (window.scrollY * 0.12) % SP;           // gentle parallax
-      // dots
+      const py = sy % SP, heavy = [];
+      // 1) token dots: most stay faint, a few get "weight"
       for (let y = -SP + (SP - py); y < H + SP; y += SP) {
-        const row = Math.round((y + window.scrollY * 0.12) / SP);
-        const off = row % 2 ? SP / 2 : 0;                  // staggered, like text lines
+        const row = Math.round((y + sy) / SP);
+        const off = row % 2 ? SP / 2 : 0;                  // staggered, like lines of text
         for (let x = off; x < W + SP; x += SP) {
-          const v = clamp(field(x, y + window.scrollY * 0.12, t), 0, 1);
-          const w = Math.pow(v, 3.2);                      // sparse: only a few dots get "weight"
+          const v = clamp(field(x, y + sy, t), 0, 1);
+          const w = Math.pow(v, 2.6);
           const m = mask(x);
-          const a = (0.07 + 0.26 * w) * m;
-          if (a < 0.02) continue;
-          const f = x / W;                                 // teal → blue across the page
-          const r = Math.round(14 + (37 - 14) * f), g = Math.round(165 + (99 - 165) * f), b = Math.round(164 + (235 - 164) * f);
-          ctx.fillStyle = `rgba(${r},${g},${b},${a.toFixed(3)})`;
-          ctx.beginPath(); ctx.arc(x, y, 0.8 + 1.9 * w, 0, Math.PI * 2); ctx.fill();
+          const a = (0.13 + 0.42 * w) * m;
+          ctx.fillStyle = col(x, a);
+          ctx.beginPath(); ctx.arc(x, y, 1.0 + 2.4 * w, 0, Math.PI * 2); ctx.fill();
+          if (w > 0.5) heavy.push([x, y, w, m]);
         }
       }
-      // two thin contour lines, drifting slowly
+      // 2) constellation: faint links between nearby heavy tokens (like attention between important tokens)
+      ctx.lineWidth = 1;
+      for (let i = 0; i < heavy.length; i++) {
+        const [x1, y1, w1, m1] = heavy[i];
+        for (let j = i + 1; j < heavy.length; j++) {
+          const [x2, y2, w2, m2] = heavy[j];
+          const dx = x2 - x1, dy = y2 - y1, d2 = dx * dx + dy * dy;
+          if (d2 > 4600 || d2 < 1) continue;               // only close neighbours (< ~68 px)
+          const a = 0.22 * Math.min(w1, w2) * Math.min(m1, m2) * (1 - Math.sqrt(d2) / 68);
+          if (a < 0.015) continue;
+          ctx.strokeStyle = col((x1 + x2) / 2, a);
+          ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        }
+      }
+      // 3) flowing ocean contour lines
       const grad = ctx.createLinearGradient(0, 0, W, 0);
-      const edge = "rgba(8,145,178,0.11)", mid = W < 760 ? "rgba(8,145,178,0.06)" : "rgba(8,145,178,0.025)";
-      grad.addColorStop(0, edge); grad.addColorStop(0.28, mid); grad.addColorStop(0.72, mid); grad.addColorStop(1, edge);
-      ctx.strokeStyle = grad; ctx.lineWidth = 1.2;
-      for (let k = 0; k < 2; k++) {
-        const base = H * (k ? 0.78 : 0.3) - (window.scrollY * 0.04) % H;
-        for (let j = 0; j < 3; j++) {                      // each "line" is a soft bundle of 3
+      const edge = "rgba(8,145,178,0.20)", mid = W < 760 ? "rgba(8,145,178,0.08)" : "rgba(8,145,178,0.07)";
+      grad.addColorStop(0, edge); grad.addColorStop(0.3, mid); grad.addColorStop(0.7, mid); grad.addColorStop(1, edge);
+      ctx.strokeStyle = grad; ctx.lineWidth = 1.3;
+      for (let k = 0; k < 3; k++) {
+        const base = H * [0.24, 0.56, 0.86][k] - (window.scrollY * 0.05) % H;
+        for (let j = 0; j < 4; j++) {                      // each line is a soft bundle of 4
           ctx.beginPath();
           for (let x = 0; x <= W; x += 8) {
-            const y = base + j * 9 + 26 * Math.sin(x * 0.0042 + t * 0.16 + k * 2 + j * 0.35) + 12 * Math.sin(x * 0.011 - t * 0.11 + k);
+            const y = base + j * 10 + 30 * Math.sin(x * 0.0040 + t * 0.2 + k * 2.1 + j * 0.3) + 13 * Math.sin(x * 0.011 - t * 0.14 + k);
             x ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
           }
-          ctx.globalAlpha = 1 - j * 0.3; ctx.stroke();
+          ctx.globalAlpha = 1 - j * 0.22; ctx.stroke();
         }
         ctx.globalAlpha = 1;
       }
