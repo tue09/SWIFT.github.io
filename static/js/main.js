@@ -47,6 +47,89 @@
   const REJ_TOKENS = ["Taylor", "ĠSwift", "Ġis", "Ġan", "ĠAmerican", "Ġsinger", "Ġand", "Ġsongwriter"];
   const REJ_W = [1.2, 1.0, 0.8, 1.6, 2.4, 0.9, 0.7, 2.1];
 
+  /* ------------------------------------------------ background: token field */
+  // A quiet, slowly shifting grid of "tokens": most dots stay faint, a few grow a little
+  // heavier (like SWIFT's importance weights), plus two thin ocean contour lines.
+  // Deliberately low-contrast and masked behind the reading column so it never competes with content.
+  (function tokenField() {
+    const cv = document.getElementById("bg-art");
+    if (!cv || !cv.getContext) return;
+    const ctx = cv.getContext("2d");
+    const SP = 30;                        // grid spacing (px)
+    let W = 0, H = 0, dpr = 1, last = 0, raf = 0, t0 = performance.now();
+    const resize = () => {
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      W = window.innerWidth; H = window.innerHeight;
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+    // visibility mask: faint behind the centred content column, fuller in the side margins
+    const mask = (x) => {
+      if (W < 760) return 0.35;                           // phones: text spans the width, stay soft
+      const half = Math.min(560, W / 2 - 20), d = Math.abs(x - W / 2);
+      return 0.22 + 0.78 * smooth(half * 0.98, half * 1.24, d);   // only rises outside the column
+    };
+    const field = (x, y, t) =>
+      0.5 + 0.27 * Math.sin(x * 0.0105 + t * 0.32) * Math.cos(y * 0.0085 - t * 0.26)
+          + 0.23 * Math.sin((x + y) * 0.0058 + t * 0.19);
+    function draw(now) {
+      const t = (now - t0) / 1000;
+      ctx.clearRect(0, 0, W, H);
+      const py = (window.scrollY * 0.12) % SP;           // gentle parallax
+      // dots
+      for (let y = -SP + (SP - py); y < H + SP; y += SP) {
+        const row = Math.round((y + window.scrollY * 0.12) / SP);
+        const off = row % 2 ? SP / 2 : 0;                  // staggered, like text lines
+        for (let x = off; x < W + SP; x += SP) {
+          const v = clamp(field(x, y + window.scrollY * 0.12, t), 0, 1);
+          const w = Math.pow(v, 3.2);                      // sparse: only a few dots get "weight"
+          const m = mask(x);
+          const a = (0.07 + 0.26 * w) * m;
+          if (a < 0.02) continue;
+          const f = x / W;                                 // teal → blue across the page
+          const r = Math.round(14 + (37 - 14) * f), g = Math.round(165 + (99 - 165) * f), b = Math.round(164 + (235 - 164) * f);
+          ctx.fillStyle = `rgba(${r},${g},${b},${a.toFixed(3)})`;
+          ctx.beginPath(); ctx.arc(x, y, 0.8 + 1.9 * w, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      // two thin contour lines, drifting slowly
+      const grad = ctx.createLinearGradient(0, 0, W, 0);
+      const edge = "rgba(8,145,178,0.11)", mid = W < 760 ? "rgba(8,145,178,0.06)" : "rgba(8,145,178,0.025)";
+      grad.addColorStop(0, edge); grad.addColorStop(0.28, mid); grad.addColorStop(0.72, mid); grad.addColorStop(1, edge);
+      ctx.strokeStyle = grad; ctx.lineWidth = 1.2;
+      for (let k = 0; k < 2; k++) {
+        const base = H * (k ? 0.78 : 0.3) - (window.scrollY * 0.04) % H;
+        for (let j = 0; j < 3; j++) {                      // each "line" is a soft bundle of 3
+          ctx.beginPath();
+          for (let x = 0; x <= W; x += 8) {
+            const y = base + j * 9 + 26 * Math.sin(x * 0.0042 + t * 0.16 + k * 2 + j * 0.35) + 12 * Math.sin(x * 0.011 - t * 0.11 + k);
+            x ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+          }
+          ctx.globalAlpha = 1 - j * 0.3; ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+      }
+    }
+    const loop = (now) => {
+      raf = requestAnimationFrame(loop);
+      if (now - last < 33) return;                         // ~30 fps is plenty for slow motion
+      last = now; draw(now);
+    };
+    resize();
+    window.addEventListener("resize", () => { resize(); draw(performance.now()); });
+    if (reduceMotion) {
+      draw(t0 + 12000);                                    // one still frame
+      window.addEventListener("scroll", () => draw(t0 + 12000), { passive: true });
+      return;
+    }
+    raf = requestAnimationFrame(loop);
+    document.addEventListener("visibilitychange", () => {
+      cancelAnimationFrame(raf);
+      if (!document.hidden) raf = requestAnimationFrame(loop);
+    });
+  })();
+
   /* --------------------------------------------------------------- nav */
   const nav = $("#nav");
   const onScroll = () => nav.classList.toggle("scrolled", window.scrollY > 8);
